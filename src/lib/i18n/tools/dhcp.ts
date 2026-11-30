@@ -4,6 +4,7 @@ const es = {
 	from: 'De',
 	to: 'Para',
 	everyone: 'todos (broadcast)',
+	sentBy: { client: 'lo envía el equipo', server: 'lo envía el servidor' },
 	steps: [
 		{
 			name: 'Antes de empezar',
@@ -60,6 +61,7 @@ const en: typeof es = {
 	from: 'From',
 	to: 'To',
 	everyone: 'everyone (broadcast)',
+	sentBy: { client: 'sent by the device', server: 'sent by the server' },
 	steps: [
 		{
 			name: 'Before starting',

@@ -65,7 +65,7 @@
 		<ol class="mensajes">
 			{#each segments as segment, i (segment.id)}
 				<li class:enviado={step > i} class:actual={step === i + 1} class:vuelta={!segment.fromClient}>
-					<span class="nombre">{segment.flags.join(' + ')}</span>
+					<span class="nombre">{i + 1}. {segment.flags.join(' + ')}</span>
 					<span class="flecha" aria-hidden="true"></span>
 					<span class="numeros mono">
 						seq={segment.seq}{segment.ack === null ? '' : `, ack=${segment.ack}`}{segment.length
@@ -173,6 +173,9 @@
 
 	.mensajes li.vuelta {
 		--color: var(--host);
+	}
+
+	.extremos b:last-child {
 		text-align: right;
 	}
 

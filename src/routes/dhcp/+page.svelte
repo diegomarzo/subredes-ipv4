@@ -51,7 +51,10 @@
 			{#each exchange as message, i (message.topic)}
 				{@const sent = step > i}
 				<li class:enviado={sent} class:actual={step === i + 1} class:vuelta={!message.fromClient}>
-					<span class="nombre">{t.steps[i + 1].name}</span>
+					<span class="nombre">
+						{i + 1}. {t.steps[i + 1].name}
+						<small>{message.fromClient ? t.sentBy.client : t.sentBy.server}</small>
+					</span>
 					<span class="flecha" aria-hidden="true"></span>
 					<span class="direcciones mono">
 						{t.from} {message.source}<br />
@@ -101,6 +104,7 @@
 		display: flex;
 		justify-content: space-between;
 		gap: 1rem;
+		line-height: 1.3;
 		padding-bottom: 0.6rem;
 		border-bottom: 2px solid var(--tinta);
 	}
@@ -122,7 +126,17 @@
 
 	.mensajes li.vuelta {
 		--color: var(--host);
+	}
+
+	.extremos b:last-child {
 		text-align: right;
+	}
+
+	.nombre small {
+		margin-left: 0.4rem;
+		color: var(--tinta-suave);
+		font-size: 0.85rem;
+		font-weight: 400;
 	}
 
 	.mensajes li.enviado {

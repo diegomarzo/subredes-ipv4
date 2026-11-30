@@ -65,3 +65,13 @@ describe('subredes', () => {
 		}
 	});
 });
+
+describe('semillas', () => {
+	it('semillas consecutivas no repiten siempre el mismo caso', () => {
+		const dhcp = exercises.find((e) => e.id === 'dhcp')!;
+		const seen = new Set(
+			Array.from({ length: 12 }, (_, i) => dhcp.generate(createRandom(i + 1)).params.message)
+		);
+		expect(seen.size).toBe(4);
+	});
+});
