@@ -4,7 +4,7 @@
 	import BitGrid from '$lib/components/BitGrid.svelte';
 	import Eli10Chip from '$lib/components/Eli10Chip.svelte';
 	import Eli10Note from '$lib/components/Eli10Note.svelte';
-	import { eli10 } from '$lib/eli10.svelte';
+	import ToolHeader from '$lib/components/ToolHeader.svelte';
 	import { i18n } from '$lib/i18n/index.svelte';
 	import {
 		classOf,
@@ -38,6 +38,7 @@
 	let otherText = $state('');
 
 	const t = $derived(i18n.t.subnets);
+	const notes = $derived(i18n.t.eli10.topics);
 	const ipInvalid = $derived(parseIp(ipText.split('/')[0]) === null);
 	const maxBorrowed = $derived(Math.max(0, Math.min(MAX_BORROWED, MAX_SUBNET_PREFIX - prefix)));
 	const effective = $derived(prefix + borrowed);
@@ -108,22 +109,7 @@
 	});
 </script>
 
-<svelte:head>
-	<title>{i18n.t.tools.subnets.title} | {i18n.t.site.name}</title>
-</svelte:head>
-
-<div class="cabecera">
-	<h1>{i18n.t.tools.subnets.title}</h1>
-	<button
-		type="button"
-		class="todas"
-		aria-pressed={eli10.allOpen}
-		onclick={() => eli10.setAll(!eli10.allOpen)}
-	>
-		{eli10.allOpen ? i18n.t.eli10.hideAll : i18n.t.eli10.showAll}
-	</button>
-</div>
-<p class="nota">{i18n.t.eli10.hint}</p>
+<ToolHeader id="subnets" />
 
 <section class="entrada" aria-label="{t.fields.ip}, {t.fields.mask}">
 	<div class="campo ip">
@@ -186,9 +172,9 @@
 		<p class="error" id="ip-error">{t.fields.ipError(formatIp(ip))}</p>
 	{/if}
 	<div class="notas">
-		<Eli10Note topic="ip" />
-		<Eli10Note topic="prefix" />
-		<Eli10Note topic="mask" />
+		<Eli10Note topic="ip" text={notes.ip} />
+		<Eli10Note topic="prefix" text={notes.prefix} />
+		<Eli10Note topic="mask" text={notes.mask} />
 	</div>
 </section>
 
@@ -204,7 +190,7 @@
 
 <section class="dividir">
 	<h2>{t.split.heading(cidr(parent))} <Eli10Chip topic="split" /></h2>
-	<Eli10Note topic="split" />
+	<Eli10Note topic="split" text={notes.split} />
 	{#if maxBorrowed === 0}
 		<p class="nota">{t.split.unavailable(prefix)}</p>
 	{:else}
@@ -231,7 +217,7 @@
 		<span class="mono">{formatIp(ip)}</span>
 		<Eli10Chip topic="subnet" />
 	</h2>
-	<Eli10Note topic="subnet" />
+	<Eli10Note topic="subnet" text={notes.subnet} />
 
 	{#if role === 'red'}
 		<p class="aviso">{t.result.warnNetwork(formatIp(ip))}</p>
@@ -283,19 +269,19 @@
 			<dt>{t.result.network.term} <Eli10Chip topic="network" /></dt>
 			<dd class="mono">{cidr(current)}</dd>
 			<dd class="detalle">{t.result.network.detail}</dd>
-			<dd class="eli"><Eli10Note topic="network" /></dd>
+			<dd class="eli"><Eli10Note topic="network" text={notes.network} /></dd>
 		</div>
 		<div>
 			<dt>{t.result.mask.term} <Eli10Chip topic="mask" /></dt>
 			<dd class="mono">{formatIp(current.mask)}</dd>
 			<dd class="detalle">{t.result.mask.detail(effective, 32 - effective)}</dd>
-			<dd class="eli"><Eli10Note topic="mask" /></dd>
+			<dd class="eli"><Eli10Note topic="mask" text={notes.mask} /></dd>
 		</div>
 		<div>
 			<dt>{t.result.gateway.term} <Eli10Chip topic="gateway" /></dt>
 			<dd class="mono">{hasGateway ? formatIp(current.firstHost) : t.result.notApplicable}</dd>
 			<dd class="detalle">{t.result.gateway.detail}</dd>
-			<dd class="eli"><Eli10Note topic="gateway" /></dd>
+			<dd class="eli"><Eli10Note topic="gateway" text={notes.gateway} /></dd>
 		</div>
 		<div>
 			<dt>{t.result.range.term} <Eli10Chip topic="range" /></dt>
@@ -305,13 +291,13 @@
 				{formatIp(current.lastHost)}
 			</dd>
 			<dd class="detalle">{t.result.range.detail}</dd>
-			<dd class="eli"><Eli10Note topic="range" /></dd>
+			<dd class="eli"><Eli10Note topic="range" text={notes.range} /></dd>
 		</div>
 		<div>
 			<dt>{t.result.broadcast.term} <Eli10Chip topic="broadcast" /></dt>
 			<dd class="mono">{hasGateway ? formatIp(current.broadcast) : t.result.notApplicable}</dd>
 			<dd class="detalle">{t.result.broadcast.detail}</dd>
-			<dd class="eli"><Eli10Note topic="broadcast" /></dd>
+			<dd class="eli"><Eli10Note topic="broadcast" text={notes.broadcast} /></dd>
 		</div>
 		<div>
 			<dt>{t.result.hosts.term} <Eli10Chip topic="hosts" /></dt>
@@ -319,13 +305,13 @@
 			<dd class="detalle mono">
 				2<sup>{32 - effective}</sup>{hasGateway ? ' − 2' : ''} = {number.format(current.hosts)}
 			</dd>
-			<dd class="eli"><Eli10Note topic="hosts" /></dd>
+			<dd class="eli"><Eli10Note topic="hosts" text={notes.hosts} /></dd>
 		</div>
 		<div>
 			<dt>{t.result.kind.term} <Eli10Chip topic="kind" /></dt>
 			<dd>{t.result.kind.names[kind.id]}</dd>
 			<dd class="detalle">{t.result.kind.details[kind.id](kind.range ?? '')}</dd>
-			<dd class="eli"><Eli10Note topic="kind" /></dd>
+			<dd class="eli"><Eli10Note topic="kind" text={notes.kind} /></dd>
 		</div>
 		<div>
 			<dt>{t.result.class.term} <Eli10Chip topic="class" /></dt>
@@ -335,7 +321,7 @@
 					? t.result.class.withDefault(addressClass.defaultPrefix)
 					: t.result.class.withoutDefault}
 			</dd>
-			<dd class="eli"><Eli10Note topic="class" /></dd>
+			<dd class="eli"><Eli10Note topic="class" text={notes.class} /></dd>
 		</div>
 	</dl>
 </section>
@@ -343,7 +329,7 @@
 {#if borrowed > 0}
 	<section class="subredes">
 		<h2>{t.list.heading(2 ** borrowed, cidr(parent))} <Eli10Chip topic="subnetList" /></h2>
-		<Eli10Note topic="subnetList" />
+		<Eli10Note topic="subnetList" text={notes.subnetList} />
 		<p class="nota">{t.list.hint}</p>
 
 		<div class="mapa">
@@ -393,7 +379,7 @@
 
 <section class="alcance">
 	<h2>{t.delivery.heading} <Eli10Chip topic="delivery" /></h2>
-	<Eli10Note topic="delivery" />
+	<Eli10Note topic="delivery" text={notes.delivery} />
 	<p class="nota">{t.delivery.intro}</p>
 	<div class="campo">
 		<label class="etiqueta" for="campo-destino">{t.delivery.destination}</label>
@@ -431,34 +417,6 @@
 </section>
 
 <style>
-	.cabecera {
-		display: flex;
-		flex-wrap: wrap;
-		align-items: center;
-		justify-content: space-between;
-		gap: 0.75rem 1.5rem;
-		margin-top: 1rem;
-	}
-
-	.todas {
-		padding: 0.4rem 0.9rem;
-		border: 1px solid var(--nota-borde);
-		border-radius: 999px;
-		background: var(--superficie);
-		font-size: 0.95rem;
-		font-weight: 600;
-	}
-
-	.todas:hover,
-	.todas[aria-pressed='true'] {
-		background: var(--nota);
-	}
-
-	h1 {
-		font-size: clamp(1.75rem, 4vw, 2.5rem);
-		font-weight: 650;
-	}
-
 	h2 {
 		font-size: 1.35rem;
 		font-weight: 650;

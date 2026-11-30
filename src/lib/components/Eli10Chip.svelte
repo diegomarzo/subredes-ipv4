@@ -1,8 +1,10 @@
 <script lang="ts">
-	import { eli10, type Eli10Topic } from '$lib/eli10.svelte';
+	import { eli10 } from '$lib/eli10.svelte';
 	import { i18n } from '$lib/i18n/index.svelte';
 
-	let { topic }: { topic: Eli10Topic } = $props();
+	let { topic }: { topic: string } = $props();
+
+	$effect(() => eli10.register(topic));
 </script>
 
 <button

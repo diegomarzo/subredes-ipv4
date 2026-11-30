@@ -12,15 +12,75 @@ export const es = {
 	home: {
 		title: 'Fundamentos de Redes: herramientas visuales',
 		heading: 'Herramientas para ver cómo funciona una red',
-		intro: 'Cada herramienta acompaña a un tema de la asignatura. Cambia los valores y observa qué ocurre.'
+		intro:
+			'Cada herramienta acompaña a una parte de las presentaciones de clase. Cambia los valores y observa qué ocurre.'
+	},
+
+	units: {
+		label: (unit: number) => `Unidad ${unit}`,
+		names: {
+			1: 'Fundamentos y modelos de referencia',
+			2: 'Nivel físico y nivel de enlace',
+			3: 'Nivel de red y enrutamiento'
+		} as Record<number, string>,
+		source: (unit: number, part: number, slides: string) =>
+			`Presentación UD${unit}, parte ${part}, ${slides.includes('-') ? 'diapositivas' : 'diapositiva'} ${slides.replace('-', ' a ')}`,
+		seenIn: 'Se explica en:',
+		allTools: 'Todas las herramientas'
+	},
+
+	stepper: {
+		previous: 'Anterior',
+		next: 'Siguiente',
+		restart: 'Volver al principio',
+		position: (step: number, total: number) => `Paso ${step} de ${total}`
 	},
 
 	tools: {
+		encapsulation: {
+			title: 'Encapsulación y modelos OSI y TCP/IP',
+			summary:
+				'Sigue un mensaje capa a capa: mira cómo se le añaden puertos, direcciones IP y direcciones MAC al bajar, y cómo se retiran al subir.'
+		},
+		lineCoding: {
+			title: 'Codificación de línea',
+			summary:
+				'Escribe unos bits y observa la señal en NRZ, RZ y MLT-3. Activa 4B/5B y el delimitador JK para ver cómo cambia la cadena.'
+		},
+		switchCam: {
+			title: 'El switch y su tabla CAM',
+			summary:
+				'Envía tramas entre equipos y observa cómo el switch aprende direcciones MAC, cuándo inunda y cuándo reenvía por un solo puerto.'
+		},
+		packetJourney: {
+			title: 'El viaje de un paquete',
+			summary:
+				'Acompaña a un paquete de un PC a otro, paso a paso: ARP, cambio de direcciones MAC en cada salto, direcciones IP intactas y TTL.'
+		},
 		subnets: {
 			title: 'Subredes IPv4',
 			summary:
-				'Mueve la máscara bit a bit y observa cómo cambian la dirección de red, el broadcast, la puerta de enlace y las subredes.',
-			unit: 'Unidad 3: nivel de red'
+				'Mueve la máscara bit a bit y observa cómo cambian la dirección de red, el broadcast, la puerta de enlace y las subredes.'
+		},
+		dhcp: {
+			title: 'DHCP paso a paso',
+			summary:
+				'Recorre los cuatro mensajes Discover, Offer, Request y ACK, y mira cómo el equipo acaba con su configuración de red.'
+		},
+		routing: {
+			title: 'Tabla de rutas',
+			summary:
+				'Edita la tabla de un router, escribe un destino y comprueba bit a bit qué ruta gana por coincidencia de prefijo más largo.'
+		},
+		ttl: {
+			title: 'TTL, ping y traceroute',
+			summary:
+				'Cambia el TTL y el número de routers para ver dónde muere un paquete y qué mensaje ICMP vuelve. Después, ejecuta un traceroute.'
+		},
+		nat: {
+			title: 'NAT',
+			summary:
+				'Envía peticiones desde varios equipos de casa y observa cómo el router cambia las direcciones y rellena su tabla de traducción.'
 		}
 	},
 

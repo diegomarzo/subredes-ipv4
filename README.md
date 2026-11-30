@@ -5,18 +5,56 @@ cambiando valores y observando el resultado. Todo está disponible en español y
 
 **Pruébalo:** https://subredes-ipv4.pages.dev
 
-> **English summary.** Interactive visual tools for a Computer Networks course. The first one is an
-> IPv4 subnet visualiser: drag the mask bit by bit and watch the network address, broadcast,
-> gateway and subnets change. The interface is available in Spanish and English, and every concept
-> has an "explain it like I'm 10" note. Jump to [Development](#desarrollo) for setup.
+> **English summary.** Nine interactive visual tools for units 1 to 3 of a Computer Networks course:
+> encapsulation, line coding, switch and CAM table, journey of a packet, IPv4 subnets, DHCP, routing
+> table, TTL/ping/traceroute and NAT. The interface is available in Spanish and English, and every
+> concept has an "explain it like I'm 10" note. Jump to [Development](#desarrollo) for setup.
 
 ![Visualizador de subredes IPv4 con dos explicaciones ELI10 abiertas](docs/subredes-ipv4.png)
 
 ## Herramientas
 
-| Herramienta | Tema | Ruta |
-| --- | --- | --- |
-| Subredes IPv4 | Unidad 3: nivel de red | `/subredes-ipv4` |
+Cada herramienta indica a qué unidad pertenece y en qué diapositivas se explica.
+
+| Herramienta | Unidad | Presentación | Ruta |
+| --- | --- | --- | --- |
+| Encapsulación y modelos OSI y TCP/IP | 1. Fundamentos y modelos de referencia | UD1, parte 2, diap. 5 a 6 | `/encapsulacion` |
+| Codificación de línea | 2. Nivel físico y nivel de enlace | UD2, parte 1, diap. 9 a 15 | `/codificacion-de-linea` |
+| El switch y su tabla CAM | 2. Nivel físico y nivel de enlace | UD2, parte 2, diap. 6 a 7 | `/switch-cam` |
+| El viaje de un paquete | 2 y 3 | UD2, parte 2, diap. 12 a 16; UD3, parte 2, diap. 13 a 15 | `/viaje-de-un-paquete` |
+| Subredes IPv4 | 3. Nivel de red y enrutamiento | UD3, parte 1, diap. 6 a 16 | `/subredes-ipv4` |
+| DHCP paso a paso | 3. Nivel de red y enrutamiento | UD3, parte 1, diap. 11 | `/dhcp` |
+| Tabla de rutas | 3. Nivel de red y enrutamiento | UD3, parte 2, diap. 7 a 9 | `/tabla-de-rutas` |
+| TTL, ping y traceroute | 3. Nivel de red y enrutamiento | UD3, parte 2, diap. 9 a 12 | `/ttl-ping-traceroute` |
+| NAT | 3. Nivel de red y enrutamiento | UD3, parte 2, diap. 11 | `/nat` |
+
+Todas comparten lo mismo:
+
+- **Dos idiomas.** El selector de la cabecera cambia entre español e inglés.
+- **ELI10.** Cada concepto tiene una etiqueta que abre una explicación «como si tuvieras 10 años», y
+  un botón las muestra todas a la vez.
+- **Paso a paso.** Las que cuentan un proceso avanzan con «Anterior» y «Siguiente».
+
+### Qué hace cada una
+
+- **Encapsulación.** Sigue una petición web capa a capa en el cliente y en el servidor: se ven los
+  puertos, las direcciones IP y las direcciones MAC que se añaden y se retiran, junto a la
+  correspondencia entre OSI y TCP/IP.
+- **Codificación de línea.** Dibuja la señal de cualquier cadena de bits en NRZ, RZ y MLT-3, con
+  4B/5B y el delimitador JK opcionales. Viene cargado con el ejemplo completo de clase.
+- **Switch y tabla CAM.** Se envían tramas entre cuatro equipos y se ve cómo el switch aprende,
+  cuándo inunda y cuándo reenvía por un solo puerto.
+- **El viaje de un paquete.** Recorre el envío de PC A a un equipo de otra red o de la suya: decisión
+  con la máscara, ARP, direcciones MAC que cambian en cada salto, direcciones IP que no cambian y TTL.
+- **Subredes IPv4.** Se detalla en el apartado siguiente.
+- **DHCP.** Los cuatro mensajes Discover, Offer, Request y ACK, y la configuración que recibe el
+  equipo.
+- **Tabla de rutas.** Tabla editable en la que se compara cada ruta bit a bit con el destino para ver
+  cuál gana por prefijo más largo, cuándo se usa la ruta por defecto y cuándo no hay ruta.
+- **TTL, ping y traceroute.** Se elige el TTL y el número de routers para ver dónde muere el paquete
+  y qué mensaje ICMP vuelve; el modo traceroute lanza las sondas una a una.
+- **NAT.** Tres equipos de casa salen a Internet por una única dirección pública; se ve cómo el
+  router cambia las direcciones y rellena su tabla de traducción.
 
 ## Subredes IPv4
 
@@ -31,9 +69,6 @@ cambiando valores y observando el resultado. Todo está disponible en español y
   se traslada a ella.
 - **¿Entrega directa o por la puerta de enlace?** Escribe un destino y la herramienta explica si
   está en la misma red o si el paquete debe ir al router.
-- **ELI10.** Cada concepto tiene una etiqueta que abre una explicación «como si tuvieras 10 años»,
-  todas con la misma analogía: la red es una calle y cada equipo, una casa.
-- **Dos idiomas.** El selector de la cabecera cambia entre español e inglés.
 
 ### Enlaces para compartir un ejercicio
 
@@ -69,22 +104,24 @@ estático, sin servidor.
 
 | Ruta | Contenido |
 | --- | --- |
-| `src/lib/ipv4.ts` | Aritmética IPv4: máscaras, subredes y clasificación de direcciones |
-| `src/lib/i18n/` | Textos en español (`es.ts`) y en inglés (`en.ts`), incluidas las explicaciones ELI10 |
-| `src/lib/components/` | Rejilla de bits y componentes de ELI10 |
-| `src/lib/tools.ts` | Catálogo de herramientas que aparece en la portada |
+| `src/lib/tools.ts` | Catálogo de herramientas: ruta, unidad y diapositivas de cada una |
+| `src/lib/*.ts` | Lógica de cada herramienta, con sus pruebas en `*.test.ts` |
+| `src/lib/i18n/es.ts`, `en.ts` | Textos comunes, títulos de las herramientas y textos de Subredes IPv4 |
+| `src/lib/i18n/tools/` | Textos del resto de herramientas, con español e inglés en el mismo archivo |
+| `src/lib/components/` | Piezas compartidas: cabecera de herramienta, pasos, ELI10, rejilla de bits, señal |
 | `src/routes/` | Una carpeta por herramienta |
 
 ### Añadir una herramienta
 
-1. Crea su página en `src/routes/<ruta>/+page.svelte`.
-2. Añádela al catálogo de `src/lib/tools.ts`.
-3. Escribe su título, resumen y unidad en `tools` dentro de `es.ts` y `en.ts`.
+1. Añádela al catálogo de `src/lib/tools.ts`, con su unidad y sus diapositivas.
+2. Escribe su título y su resumen en `tools` dentro de `es.ts` y `en.ts`.
+3. Crea sus textos en `src/lib/i18n/tools/<id>.ts`, incluidas las explicaciones ELI10.
+4. Crea su página en `src/routes/<ruta>/+page.svelte`, empezando por `<ToolHeader id="..." />`.
 
 ### Cambiar o traducir textos
 
-Todos los textos están en `src/lib/i18n/es.ts`. El archivo `en.ts` debe tener exactamente las mismas
-claves; si falta alguna, `npm run check` lo indica.
+Los textos en inglés deben tener exactamente las mismas claves que los españoles; si falta alguna,
+`npm run check` lo indica.
 
 ## Despliegue
 

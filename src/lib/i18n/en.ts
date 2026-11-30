@@ -12,15 +12,74 @@ export const en: Messages = {
 	home: {
 		title: 'Network Fundamentals: visual tools',
 		heading: 'Tools for seeing how a network works',
-		intro: 'Each tool goes with one topic of the course. Change the values and watch what happens.'
+		intro: 'Each tool goes with one part of the class presentations. Change the values and watch what happens.'
+	},
+
+	units: {
+		label: (unit) => `Unit ${unit}`,
+		names: {
+			1: 'Fundamentals and reference models',
+			2: 'Physical layer and data link layer',
+			3: 'Network layer and routing'
+		},
+		source: (unit, part, slides) =>
+			`Presentation UD${unit}, part ${part}, ${slides.includes('-') ? 'slides' : 'slide'} ${slides.replace('-', ' to ')}`,
+		seenIn: 'Covered in:',
+		allTools: 'All tools'
+	},
+
+	stepper: {
+		previous: 'Previous',
+		next: 'Next',
+		restart: 'Back to the start',
+		position: (step, total) => `Step ${step} of ${total}`
 	},
 
 	tools: {
+		encapsulation: {
+			title: 'Encapsulation and the OSI and TCP/IP models',
+			summary:
+				'Follow a message layer by layer: see ports, IP addresses and MAC addresses added on the way down and removed on the way up.'
+		},
+		lineCoding: {
+			title: 'Line coding',
+			summary:
+				'Type some bits and see the signal in NRZ, RZ and MLT-3. Switch on 4B/5B and the JK delimiter to see how the string changes.'
+		},
+		switchCam: {
+			title: 'The switch and its CAM table',
+			summary:
+				'Send frames between devices and watch the switch learn MAC addresses, when it floods and when it forwards through a single port.'
+		},
+		packetJourney: {
+			title: 'Journey of a packet',
+			summary:
+				'Follow a packet from one PC to another, step by step: ARP, MAC addresses changing at every hop, IP addresses untouched, and TTL.'
+		},
 		subnets: {
 			title: 'IPv4 subnets',
 			summary:
-				'Move the mask bit by bit and watch the network address, the broadcast, the gateway and the subnets change.',
-			unit: 'Unit 3: network layer'
+				'Move the mask bit by bit and watch the network address, the broadcast, the gateway and the subnets change.'
+		},
+		dhcp: {
+			title: 'DHCP step by step',
+			summary:
+				'Walk through the four messages Discover, Offer, Request and ACK, and see the device end up with its network settings.'
+		},
+		routing: {
+			title: 'Routing table',
+			summary:
+				'Edit a router\'s table, type a destination and check bit by bit which route wins by longest prefix match.'
+		},
+		ttl: {
+			title: 'TTL, ping and traceroute',
+			summary:
+				'Change the TTL and the number of routers to see where a packet dies and which ICMP message comes back. Then run a traceroute.'
+		},
+		nat: {
+			title: 'NAT',
+			summary:
+				'Send requests from several devices at home and watch the router rewrite the addresses and fill in its translation table.'
 		}
 	},
 

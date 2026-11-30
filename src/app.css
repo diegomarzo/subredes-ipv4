@@ -93,3 +93,142 @@ a {
 	clip-path: inset(50%);
 	white-space: nowrap;
 }
+
+/* ---------- Piezas comunes de las herramientas ---------- */
+
+.seccion {
+	margin-top: 2.25rem;
+}
+
+.seccion > h2,
+.panel > h2 {
+	font-size: 1.35rem;
+	font-weight: 650;
+}
+
+.panel {
+	padding: 1.25rem clamp(0.9rem, 2.5vw, 1.75rem);
+	border-radius: var(--radio);
+	background: var(--superficie);
+}
+
+.suave {
+	max-width: 75ch;
+	color: var(--tinta-suave);
+}
+
+.boton {
+	padding: 0.45rem 0.95rem;
+	border: 1px solid var(--linea);
+	border-radius: var(--radio);
+	background: var(--superficie);
+}
+
+.boton:hover:not(:disabled) {
+	border-color: var(--tinta);
+}
+
+.boton:disabled {
+	color: var(--tinta-suave);
+	cursor: not-allowed;
+	opacity: 0.6;
+}
+
+.boton.principal,
+.boton[aria-pressed='true'] {
+	border-color: var(--tinta);
+	background: var(--tinta);
+	color: #fff;
+	font-weight: 600;
+}
+
+.botones {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 0.4rem;
+}
+
+.rotulo-campo {
+	display: block;
+	font-size: 0.875rem;
+	font-weight: 600;
+}
+
+.entrada-texto {
+	height: 2.75rem;
+	padding: 0 0.7rem;
+	border: 2px solid var(--tinta);
+	border-radius: var(--radio);
+	background: var(--superficie);
+	font-family: var(--mono);
+	font-size: 1.15rem;
+}
+
+.entrada-texto[aria-invalid='true'] {
+	border-color: var(--error);
+}
+
+.texto-error {
+	margin-top: 0.4rem;
+	color: var(--error);
+}
+
+.llamada {
+	max-width: 75ch;
+	padding: 0.7rem 1rem;
+	border-left: 4px solid var(--red);
+	background: var(--red-tinte);
+}
+
+.llamada.bien {
+	border-left-color: var(--host);
+	background: var(--host-tinte);
+}
+
+.llamada.aviso {
+	border-left-color: var(--subred);
+	background: var(--subred-tinte);
+}
+
+.llamada.mal {
+	border-left-color: var(--broadcast);
+	background: var(--broadcast-tinte);
+}
+
+.tabla-datos {
+	width: 100%;
+	border-collapse: collapse;
+}
+
+.tabla-datos th,
+.tabla-datos td {
+	padding: 0.45rem 0.8rem;
+	text-align: left;
+}
+
+.tabla-datos th {
+	box-shadow: inset 0 -2px 0 var(--tinta);
+	font-size: 0.875rem;
+	font-weight: 600;
+}
+
+.tabla-datos tbody tr + tr td {
+	border-top: 1px solid var(--linea);
+}
+
+.desplazable {
+	overflow-x: auto;
+}
+
+/* Diagramas SVG */
+.diagrama {
+	display: block;
+	width: 100%;
+	height: auto;
+}
+
+.diagrama text {
+	fill: var(--tinta);
+	font-family: var(--sans);
+}

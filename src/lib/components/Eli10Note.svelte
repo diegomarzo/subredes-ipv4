@@ -1,12 +1,11 @@
 <script lang="ts">
-	import { eli10, type Eli10Topic } from '$lib/eli10.svelte';
-	import { i18n } from '$lib/i18n/index.svelte';
+	import { eli10 } from '$lib/eli10.svelte';
 
-	let { topic }: { topic: Eli10Topic } = $props();
+	let { topic, text }: { topic: string; text: string } = $props();
 </script>
 
 {#if eli10.isOpen(topic)}
-	<p class="nota-eli10"><b>ELI10</b> {i18n.t.eli10.topics[topic]}</p>
+	<p class="nota-eli10"><b>ELI10</b> {text}</p>
 {/if}
 
 <style>

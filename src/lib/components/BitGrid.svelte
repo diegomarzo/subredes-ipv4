@@ -1,5 +1,4 @@
 <script lang="ts">
-	import type { Eli10Topic } from '$lib/eli10.svelte';
 	import { i18n } from '$lib/i18n/index.svelte';
 	import { bits, maskFromPrefix, octets } from '$lib/ipv4';
 	import Eli10Chip from './Eli10Chip.svelte';
@@ -21,6 +20,7 @@
 	const OCTETS = [0, 1, 2, 3];
 
 	const t = $derived(i18n.t.subnets.grid);
+	const notes = $derived(i18n.t.eli10.topics);
 	const effective = $derived(prefix + borrowed);
 	const mask = $derived(maskFromPrefix(effective));
 	const network = $derived((ip & mask) >>> 0);
@@ -84,13 +84,13 @@
 	}
 </script>
 
-{#snippet row(label: string, value: number, kind: 'ip' | 'mask' | 'network', topic?: Eli10Topic)}
+{#snippet row(label: string, value: number, kind: 'ip' | 'mask' | 'network', topic?: 'bits' | 'maskBits')}
 	<div class="fila">
 		<p class="rotulo">
 			{label}
 			{#if topic}<Eli10Chip {topic} />{/if}
 		</p>
-		{#if topic}<div class="nota"><Eli10Note {topic} /></div>{/if}
+		{#if topic}<div class="nota"><Eli10Note {topic} text={notes[topic]} /></div>{/if}
 		<div class="octetos">
 			{#each OCTETS as o (o)}
 				<div class="octeto">
@@ -141,7 +141,7 @@
 			{t.andAfter}
 			<Eli10Chip topic="and" />
 		</p>
-		<div class="nota"><Eli10Note topic="and" /></div>
+		<div class="nota"><Eli10Note topic="and" text={notes.and} /></div>
 		{@render row(borrowed ? t.rowSubnet : t.rowNetwork, network, 'network')}
 
 		<div class="frontera red" style={position(prefix)}>
@@ -193,7 +193,7 @@
 		<li><i class="host"></i>{t.legendHost}: <b>{32 - effective}</b> {t.bits(32 - effective)}</li>
 		<li class="pista-uso">{t.hint} <Eli10Chip topic="boundaries" /></li>
 	</ul>
-	<Eli10Note topic="boundaries" />
+	<Eli10Note topic="boundaries" text={notes.boundaries} />
 </div>
 
 <style>

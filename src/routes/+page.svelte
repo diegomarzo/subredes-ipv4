@@ -11,18 +11,27 @@
 <h1>{i18n.t.home.heading}</h1>
 <p class="intro">{i18n.t.home.intro}</p>
 
-<ul>
-	{#each tools as tool (tool.id)}
-		{@const text = i18n.t.tools[tool.id]}
-		<li>
-			<a href={resolve(tool.path)}>
-				<span class="unidad">{text.unit}</span>
-				<h2>{text.title}</h2>
-				<p>{text.summary}</p>
-			</a>
-		</li>
-	{/each}
-</ul>
+{#each [1, 2, 3] as unit (unit)}
+	<section class="unidad u{unit}">
+		<h2><span>{i18n.t.units.label(unit)}</span> {i18n.t.units.names[unit]}</h2>
+		<ul>
+			{#each tools.filter((tool) => tool.sources[0].unit === unit) as tool (tool.id)}
+				{@const text = i18n.t.tools[tool.id]}
+				<li>
+					<a href={resolve(tool.path)}>
+						<h3>{text.title}</h3>
+						<p>{text.summary}</p>
+						<p class="fuente">
+							{#each tool.sources as source, i (source.unit + '-' + source.part)}
+								{i > 0 ? '; ' : ''}{i18n.t.units.source(source.unit, source.part, source.slides)}
+							{/each}
+						</p>
+					</a>
+				</li>
+			{/each}
+		</ul>
+	</section>
+{/each}
 
 <style>
 	h1 {
@@ -39,11 +48,37 @@
 		font-size: 1.125rem;
 	}
 
+	.unidad {
+		--color: var(--red);
+		margin-top: 2.75rem;
+	}
+
+	.unidad.u2 {
+		--color: var(--subred);
+	}
+
+	.unidad.u3 {
+		--color: var(--host);
+	}
+
+	h2 {
+		font-size: 1.5rem;
+		font-weight: 650;
+	}
+
+	h2 span {
+		display: block;
+		color: var(--color);
+		font-size: 0.95rem;
+		font-weight: 650;
+		letter-spacing: 0;
+	}
+
 	ul {
 		display: grid;
-		grid-template-columns: repeat(auto-fill, minmax(min(100%, 22rem), 1fr));
+		grid-template-columns: repeat(auto-fill, minmax(min(100%, 21rem), 1fr));
 		gap: 1rem;
-		margin: 2.5rem 0 0;
+		margin: 1rem 0 0;
 		padding: 0;
 		list-style: none;
 	}
@@ -51,30 +86,30 @@
 	li a {
 		display: block;
 		height: 100%;
-		padding: 1.25rem 1.5rem 1.5rem;
-		border-left: 6px solid var(--red);
+		padding: 1.1rem 1.35rem 1.25rem;
+		border-left: 6px solid var(--color);
 		border-radius: var(--radio);
 		background: var(--superficie);
 		color: inherit;
 		text-decoration: none;
 	}
 
-	li a:hover h2 {
+	li a:hover h3 {
 		text-decoration: underline;
 	}
 
-	.unidad {
-		color: var(--tinta-suave);
-		font-size: 0.875rem;
-	}
-
-	h2 {
-		margin: 0.25rem 0 0.5rem;
-		font-size: 1.5rem;
+	h3 {
+		margin-bottom: 0.4rem;
+		font-size: 1.25rem;
 		font-weight: 650;
 	}
 
 	li p {
 		color: var(--tinta-suave);
+	}
+
+	li p.fuente {
+		margin-top: 0.6rem;
+		font-size: 0.85rem;
 	}
 </style>
