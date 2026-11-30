@@ -1,0 +1,92 @@
+@import '@fontsource-variable/instrument-sans/wght.css';
+@import '@fontsource/ibm-plex-mono/latin-400.css';
+@import '@fontsource/ibm-plex-mono/latin-500.css';
+@import '@fontsource/ibm-plex-mono/latin-600.css';
+
+/* Paleta tomada de los pares de un cable de red (T568B): azul, naranja, verde y marrón. */
+:root {
+	--fondo: #edf0f3;
+	--superficie: #ffffff;
+	--tinta: #16233b;
+	--tinta-suave: #56627a;
+	--linea: #d3d9e2;
+
+	--red: #1d5fd1;
+	--red-tinte: #dce8fb;
+	--subred: #c25e00;
+	--subred-tinte: #ffe6c7;
+	--host: #17783f;
+	--host-tinte: #d9f2e3;
+	--broadcast: #7b4b2a;
+	--broadcast-tinte: #efe1d6;
+	--error: #b3261e;
+
+	--sans: 'Instrument Sans Variable', system-ui, sans-serif;
+	--mono: 'IBM Plex Mono', ui-monospace, monospace;
+
+	--radio: 6px;
+}
+
+*,
+*::before,
+*::after {
+	box-sizing: border-box;
+}
+
+body {
+	margin: 0;
+	background: var(--fondo);
+	color: var(--tinta);
+	font-family: var(--sans);
+	font-size: 1rem;
+	line-height: 1.5;
+	-webkit-font-smoothing: antialiased;
+}
+
+h1,
+h2,
+h3,
+p {
+	margin: 0;
+}
+
+h1,
+h2,
+h3 {
+	line-height: 1.15;
+	letter-spacing: -0.015em;
+}
+
+button,
+input,
+select {
+	font: inherit;
+	color: inherit;
+}
+
+button {
+	cursor: pointer;
+}
+
+a {
+	color: var(--red);
+}
+
+:focus-visible {
+	outline: 3px solid var(--tinta);
+	outline-offset: 2px;
+}
+
+.mono {
+	font-family: var(--mono);
+	font-variant-numeric: tabular-nums;
+}
+
+.visually-hidden {
+	position: absolute;
+	width: 1px;
+	height: 1px;
+	overflow: hidden;
+	clip-path: inset(50%);
+	white-space: nowrap;
+}
