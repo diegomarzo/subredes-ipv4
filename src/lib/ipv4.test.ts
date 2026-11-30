@@ -90,11 +90,11 @@ describe('splitSubnets', () => {
 
 describe('clasificación', () => {
 	it('reconoce los rangos privados y sus límites', () => {
-		expect(kindOf(ip('172.31.255.255')).name).toBe('Privada');
-		expect(kindOf(ip('172.32.0.1')).name).toBe('Pública');
-		expect(kindOf(ip('192.169.0.5')).name).toBe('Pública');
-		expect(kindOf(ip('127.0.0.1')).name).toBe('Loopback');
-		expect(kindOf(ip('169.254.3.4')).name).toBe('Enlace local');
+		expect(kindOf(ip('172.31.255.255'))).toEqual({ id: 'private', range: '172.16.0.0/12' });
+		expect(kindOf(ip('172.32.0.1'))).toEqual({ id: 'public', range: null });
+		expect(kindOf(ip('192.169.0.5')).id).toBe('public');
+		expect(kindOf(ip('127.0.0.1')).id).toBe('loopback');
+		expect(kindOf(ip('169.254.3.4')).id).toBe('linkLocal');
 	});
 	it('asigna la clase histórica', () => {
 		expect(classOf(ip('10.0.0.1')).letter).toBe('A');

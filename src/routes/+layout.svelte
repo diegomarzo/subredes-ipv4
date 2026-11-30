@@ -1,16 +1,35 @@
 <script lang="ts">
 	import '../app.css';
+	import { onMount } from 'svelte';
 	import { resolve } from '$app/paths';
+	import { i18n, type Locale } from '$lib/i18n/index.svelte';
 
 	let { children } = $props();
+
+	const languages: { id: Locale; name: string }[] = [
+		{ id: 'es', name: 'Español' },
+		{ id: 'en', name: 'English' }
+	];
+
+	onMount(() => i18n.init());
 </script>
 
 <header>
 	<a class="marca" href={resolve('/')}>
 		<span class="pares" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
-		Fundamentos de Redes
+		{i18n.t.site.name}
 	</a>
-	<span class="lema">Herramientas visuales</span>
+	<span class="lema">{i18n.t.site.tagline}</span>
+	<div class="idiomas" role="group" aria-label={i18n.t.site.language}>
+		{#each languages as language (language.id)}
+			<button
+				type="button"
+				lang={language.id}
+				aria-pressed={i18n.locale === language.id}
+				onclick={() => i18n.set(language.id)}>{language.name}</button
+			>
+		{/each}
+	</div>
 </header>
 
 <main>
@@ -63,6 +82,32 @@
 	.lema {
 		color: var(--tinta-suave);
 		font-size: 0.9rem;
+	}
+
+	.idiomas {
+		display: flex;
+		margin-left: auto;
+		border: 1px solid var(--linea);
+		border-radius: var(--radio);
+		background: var(--superficie);
+		overflow: hidden;
+	}
+
+	.idiomas button {
+		padding: 0.25rem 0.7rem;
+		border: 0;
+		background: none;
+		font-size: 0.9rem;
+	}
+
+	.idiomas button[aria-pressed='true'] {
+		background: var(--tinta);
+		color: #fff;
+		font-weight: 600;
+	}
+
+	.idiomas button:focus-visible {
+		outline-offset: -3px;
 	}
 
 	@media (max-width: 30rem) {

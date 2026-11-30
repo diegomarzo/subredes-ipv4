@@ -2,6 +2,10 @@
 	import { afterNavigate, replaceState } from '$app/navigation';
 	import { page } from '$app/state';
 	import BitGrid from '$lib/components/BitGrid.svelte';
+	import Eli10Chip from '$lib/components/Eli10Chip.svelte';
+	import Eli10Note from '$lib/components/Eli10Note.svelte';
+	import { eli10 } from '$lib/eli10.svelte';
+	import { i18n } from '$lib/i18n/index.svelte';
 	import {
 		classOf,
 		contains,
@@ -21,11 +25,11 @@
 	const MAX_SUBNET_PREFIX = 30;
 
 	const examples = [
-		{ label: 'Red doméstica', ip: '192.168.1.34', prefix: 24, borrowed: 0 },
-		{ label: 'Oficina en 4 subredes', ip: '192.168.20.77', prefix: 24, borrowed: 2 },
-		{ label: 'Campus en 8 subredes', ip: '172.16.100.9', prefix: 16, borrowed: 3 },
-		{ label: 'Enlace punto a punto', ip: '10.0.0.5', prefix: 30, borrowed: 0 }
-	];
+		{ id: 'home', ip: '192.168.1.34', prefix: 24, borrowed: 0 },
+		{ id: 'office', ip: '192.168.20.77', prefix: 24, borrowed: 2 },
+		{ id: 'campus', ip: '172.16.100.9', prefix: 16, borrowed: 3 },
+		{ id: 'p2p', ip: '10.0.0.5', prefix: 30, borrowed: 0 }
+	] as const;
 
 	let ip = $state(parseIp('192.168.20.77')!);
 	let ipText = $state('192.168.20.77');
@@ -33,6 +37,7 @@
 	let borrowed = $state(2);
 	let otherText = $state('');
 
+	const t = $derived(i18n.t.subnets);
 	const ipInvalid = $derived(parseIp(ipText.split('/')[0]) === null);
 	const maxBorrowed = $derived(Math.max(0, Math.min(MAX_BORROWED, MAX_SUBNET_PREFIX - prefix)));
 	const effective = $derived(prefix + borrowed);
@@ -44,8 +49,9 @@
 	const addressClass = $derived(classOf(ip));
 	const other = $derived(parseIp(otherText));
 	const hasGateway = $derived(effective <= 30);
+	const number = $derived(new Intl.NumberFormat(i18n.t.numberLocale, { useGrouping: 'always' }));
 
-	const number = new Intl.NumberFormat('es-ES', { useGrouping: 'always' });
+	const cidr = (subnet: Subnet) => `${formatIp(subnet.network)}/${subnet.prefix}`;
 
 	function setIp(value: number) {
 		ip = value;
@@ -97,21 +103,33 @@
 	});
 
 	$effect(() => {
-		const query = `?ip=${formatIp(ip)}&prefijo=${prefix}&prestados=${borrowed}`;
+		const query = `?ip=${formatIp(ip)}&prefijo=${prefix}&prestados=${borrowed}&lang=${i18n.locale}`;
 		if (routerReady) replaceState(query, {});
 	});
 </script>
 
 <svelte:head>
-	<title>Subredes IPv4 | Fundamentos de Redes</title>
+	<title>{i18n.t.tools.subnets.title} | {i18n.t.site.name}</title>
 </svelte:head>
 
-<h1>Subredes IPv4</h1>
+<div class="cabecera">
+	<h1>{i18n.t.tools.subnets.title}</h1>
+	<button
+		type="button"
+		class="todas"
+		aria-pressed={eli10.allOpen}
+		onclick={() => eli10.setAll(!eli10.allOpen)}
+	>
+		{eli10.allOpen ? i18n.t.eli10.hideAll : i18n.t.eli10.showAll}
+	</button>
+</div>
+<p class="nota">{i18n.t.eli10.hint}</p>
 
-<section class="entrada" aria-label="Dirección y máscara">
-	<label class="campo ip">
-		<span>Dirección IP</span>
+<section class="entrada" aria-label="{t.fields.ip}, {t.fields.mask}">
+	<div class="campo ip">
+		<span class="etiqueta"><label for="campo-ip">{t.fields.ip}</label> <Eli10Chip topic="ip" /></span>
 		<input
+			id="campo-ip"
 			class="mono"
 			type="text"
 			inputmode="decimal"
@@ -123,11 +141,15 @@
 			oninput={(e) => typeIp(e.currentTarget.value)}
 			onblur={() => (ipText = formatIp(ip))}
 		/>
-	</label>
+	</div>
 	<span class="barra mono" aria-hidden="true">/</span>
-	<label class="campo prefijo">
-		<span>Prefijo CIDR</span>
+	<div class="campo prefijo">
+		<span class="etiqueta">
+			<label for="campo-prefijo">{t.fields.prefix}</label>
+			<Eli10Chip topic="prefix" />
+		</span>
 		<input
+			id="campo-prefijo"
 			class="mono"
 			type="number"
 			min="0"
@@ -135,27 +157,39 @@
 			value={prefix}
 			oninput={(e) => e.currentTarget.value !== '' && setPrefix(e.currentTarget.valueAsNumber)}
 		/>
-	</label>
-	<label class="campo mascara">
-		<span>Máscara de red</span>
-		<select class="mono" value={prefix} onchange={(e) => setPrefix(Number(e.currentTarget.value))}>
+	</div>
+	<div class="campo mascara">
+		<span class="etiqueta">
+			<label for="campo-mascara">{t.fields.mask}</label>
+			<Eli10Chip topic="mask" />
+		</span>
+		<select
+			id="campo-mascara"
+			class="mono"
+			value={prefix}
+			onchange={(e) => setPrefix(Number(e.currentTarget.value))}
+		>
 			{#each { length: 33 }, p (p)}
 				<option value={p}>{formatIp(maskFromPrefix(p))}</option>
 			{/each}
 		</select>
-	</label>
+	</div>
 	<div class="ejemplos">
-		<span>Ejemplos</span>
-		{#each examples as example (example.label)}
-			<button type="button" onclick={() => load(example)}>{example.label}</button>
+		<span>{t.fields.examples}</span>
+		{#each examples as example (example.id)}
+			<button type="button" onclick={() => load(example)}>
+				{t.fields.exampleLabels[example.id]}
+			</button>
 		{/each}
 	</div>
 	{#if ipInvalid}
-		<p class="error" id="ip-error">
-			Escribe cuatro números entre 0 y 255 separados por puntos, por ejemplo 192.168.1.10. Se
-			mantiene la última dirección válida: {formatIp(ip)}.
-		</p>
+		<p class="error" id="ip-error">{t.fields.ipError(formatIp(ip))}</p>
 	{/if}
+	<div class="notas">
+		<Eli10Note topic="ip" />
+		<Eli10Note topic="prefix" />
+		<Eli10Note topic="mask" />
+	</div>
 </section>
 
 <BitGrid
@@ -168,21 +202,23 @@
 	onBorrowed={(value) => (borrowed = value)}
 />
 
-<section class="dividir" aria-label="Dividir en subredes">
-	<h2>Dividir la red {formatIp(parent.network)}/{prefix} en</h2>
+<section class="dividir">
+	<h2>{t.split.heading(cidr(parent))} <Eli10Chip topic="split" /></h2>
+	<Eli10Note topic="split" />
 	{#if maxBorrowed === 0}
-		<p class="nota">Con un prefijo /{prefix} no quedan bits de host suficientes para crear subredes.</p>
+		<p class="nota">{t.split.unavailable(prefix)}</p>
 	{:else}
-		<div class="opciones" role="group" aria-label="Número de subredes">
+		<div class="opciones" role="group" aria-label={t.split.groupLabel}>
 			{#each { length: maxBorrowed + 1 }, b (b)}
 				<button type="button" aria-pressed={borrowed === b} onclick={() => (borrowed = b)}>
-					{b === 0 ? 'Sin dividir' : 2 ** b}
+					{b === 0 ? t.split.noSplit : 2 ** b}
 				</button>
 			{/each}
 		</div>
 		{#if borrowed > 0}
 			<p class="formula">
-				<span class="mono">2<sup>{borrowed}</sup> = {2 ** borrowed}</span> subredes iguales con máscara
+				<span class="mono">2<sup>{borrowed}</sup> = {2 ** borrowed}</span>
+				{t.split.equalSubnets}
 				<span class="mono">/{effective}</span>
 			</p>
 		{/if}
@@ -191,58 +227,52 @@
 
 <section class="resultado">
 	<h2>
-		{#if borrowed > 0}
-			La subred de <span class="mono">{formatIp(ip)}</span>
-		{:else}
-			La red de <span class="mono">{formatIp(ip)}</span>
-		{/if}
+		{borrowed > 0 ? t.result.headingSubnet : t.result.headingNetwork}
+		<span class="mono">{formatIp(ip)}</span>
+		<Eli10Chip topic="subnet" />
 	</h2>
+	<Eli10Note topic="subnet" />
 
 	{#if role === 'red'}
-		<p class="aviso">
-			{formatIp(ip)} es la dirección de red: identifica a la red completa y no se puede asignar a un
-			equipo.
-		</p>
+		<p class="aviso">{t.result.warnNetwork(formatIp(ip))}</p>
 	{:else if role === 'broadcast'}
-		<p class="aviso">
-			{formatIp(ip)} es la dirección de broadcast: llega a todos los equipos de la red y no se puede
-			asignar a uno solo.
-		</p>
+		<p class="aviso">{t.result.warnBroadcast(formatIp(ip))}</p>
 	{:else if effective === 31}
-		<p class="aviso">
-			Un /31 solo tiene 2 direcciones. Se usa en enlaces punto a punto entre routers, sin dirección de
-			red ni de broadcast (RFC 3021).
-		</p>
+		<p class="aviso">{t.result.warn31}</p>
 	{:else if effective === 32}
-		<p class="aviso">Un /32 identifica una única dirección: un solo equipo, sin red alrededor.</p>
+		<p class="aviso">{t.result.warn32}</p>
 	{/if}
 
 	<div class="anatomia" aria-hidden="true">
 		{#if hasGateway}
-			<div class="tramo red"><b>Red</b><span class="mono">{formatIp(current.network)}</span></div>
+			<div class="tramo red">
+				<b>{t.result.strip.network}</b><span class="mono">{formatIp(current.network)}</span>
+			</div>
 			<div class="tramo puerta">
-				<b>Puerta de enlace</b><span class="mono">{formatIp(current.firstHost)}</span>
+				<b>{t.result.strip.gateway}</b><span class="mono">{formatIp(current.firstHost)}</span>
 			</div>
 			<div class="tramo hosts">
-				<b>Resto de equipos</b>
+				<b>{t.result.strip.rest}</b>
 				<span class="mono">
 					{#if current.hosts > 2}
-						{formatIp(current.firstHost + 1)} a {formatIp(current.lastHost)}
+						{formatIp(current.firstHost + 1)} {t.result.to} {formatIp(current.lastHost)}
 					{:else if current.hosts === 2}
 						{formatIp(current.lastHost)}
 					{:else}
-						ninguno
+						{t.result.strip.none}
 					{/if}
 				</span>
 			</div>
 			<div class="tramo broadcast">
-				<b>Broadcast</b><span class="mono">{formatIp(current.broadcast)}</span>
+				<b>{t.result.strip.broadcast}</b><span class="mono">{formatIp(current.broadcast)}</span>
 			</div>
 		{:else}
 			<div class="tramo hosts">
-				<b>Equipos</b>
+				<b>{t.result.strip.hosts}</b>
 				<span class="mono">
-					{formatIp(current.firstHost)}{effective === 31 ? ` y ${formatIp(current.lastHost)}` : ''}
+					{formatIp(current.firstHost)}{effective === 31
+						? ` ${t.result.and} ${formatIp(current.lastHost)}`
+						: ''}
 				</span>
 			</div>
 		{/if}
@@ -250,62 +280,71 @@
 
 	<dl>
 		<div>
-			<dt>Dirección de red</dt>
-			<dd class="mono">{formatIp(current.network)}/{effective}</dd>
-			<dd class="detalle">Todos los bits de host a 0</dd>
+			<dt>{t.result.network.term} <Eli10Chip topic="network" /></dt>
+			<dd class="mono">{cidr(current)}</dd>
+			<dd class="detalle">{t.result.network.detail}</dd>
+			<dd class="eli"><Eli10Note topic="network" /></dd>
 		</div>
 		<div>
-			<dt>Máscara de red</dt>
+			<dt>{t.result.mask.term} <Eli10Chip topic="mask" /></dt>
 			<dd class="mono">{formatIp(current.mask)}</dd>
-			<dd class="detalle">{effective} unos seguidos de {32 - effective} ceros</dd>
+			<dd class="detalle">{t.result.mask.detail(effective, 32 - effective)}</dd>
+			<dd class="eli"><Eli10Note topic="mask" /></dd>
 		</div>
 		<div>
-			<dt>Puerta de enlace habitual</dt>
-			<dd class="mono">{hasGateway ? formatIp(current.firstHost) : 'No aplica'}</dd>
-			<dd class="detalle">
-				Por convenio, el router recibe la primera dirección utilizable. Podría ser cualquier otra.
+			<dt>{t.result.gateway.term} <Eli10Chip topic="gateway" /></dt>
+			<dd class="mono">{hasGateway ? formatIp(current.firstHost) : t.result.notApplicable}</dd>
+			<dd class="detalle">{t.result.gateway.detail}</dd>
+			<dd class="eli"><Eli10Note topic="gateway" /></dd>
+		</div>
+		<div>
+			<dt>{t.result.range.term} <Eli10Chip topic="range" /></dt>
+			<dd class="mono rango">
+				{formatIp(current.firstHost)}
+				{t.result.to}
+				{formatIp(current.lastHost)}
 			</dd>
+			<dd class="detalle">{t.result.range.detail}</dd>
+			<dd class="eli"><Eli10Note topic="range" /></dd>
 		</div>
 		<div>
-			<dt>Rango de equipos</dt>
-			<dd class="mono rango">{formatIp(current.firstHost)} a {formatIp(current.lastHost)}</dd>
-			<dd class="detalle">Direcciones que se pueden asignar</dd>
+			<dt>{t.result.broadcast.term} <Eli10Chip topic="broadcast" /></dt>
+			<dd class="mono">{hasGateway ? formatIp(current.broadcast) : t.result.notApplicable}</dd>
+			<dd class="detalle">{t.result.broadcast.detail}</dd>
+			<dd class="eli"><Eli10Note topic="broadcast" /></dd>
 		</div>
 		<div>
-			<dt>Dirección de broadcast</dt>
-			<dd class="mono">{hasGateway ? formatIp(current.broadcast) : 'No aplica'}</dd>
-			<dd class="detalle">Todos los bits de host a 1</dd>
-		</div>
-		<div>
-			<dt>Equipos posibles</dt>
+			<dt>{t.result.hosts.term} <Eli10Chip topic="hosts" /></dt>
 			<dd class="mono">{number.format(current.hosts)}</dd>
 			<dd class="detalle mono">
 				2<sup>{32 - effective}</sup>{hasGateway ? ' − 2' : ''} = {number.format(current.hosts)}
 			</dd>
+			<dd class="eli"><Eli10Note topic="hosts" /></dd>
 		</div>
 		<div>
-			<dt>Tipo de dirección</dt>
-			<dd>{kind.name}</dd>
-			<dd class="detalle">{kind.detail}</dd>
+			<dt>{t.result.kind.term} <Eli10Chip topic="kind" /></dt>
+			<dd>{t.result.kind.names[kind.id]}</dd>
+			<dd class="detalle">{t.result.kind.details[kind.id](kind.range ?? '')}</dd>
+			<dd class="eli"><Eli10Note topic="kind" /></dd>
 		</div>
 		<div>
-			<dt>Clase histórica</dt>
-			<dd>Clase {addressClass.letter}</dd>
+			<dt>{t.result.class.term} <Eli10Chip topic="class" /></dt>
+			<dd>{t.result.class.value(addressClass.letter)}</dd>
 			<dd class="detalle">
-				{#if addressClass.defaultPrefix}
-					Máscara por defecto /{addressClass.defaultPrefix}. Hoy se usa CIDR.
-				{:else}
-					Sin máscara por defecto
-				{/if}
+				{addressClass.defaultPrefix
+					? t.result.class.withDefault(addressClass.defaultPrefix)
+					: t.result.class.withoutDefault}
 			</dd>
+			<dd class="eli"><Eli10Note topic="class" /></dd>
 		</div>
 	</dl>
 </section>
 
 {#if borrowed > 0}
 	<section class="subredes">
-		<h2>Las {2 ** borrowed} subredes de {formatIp(parent.network)}/{prefix}</h2>
-		<p class="nota">Pulsa una subred para llevar la dirección IP a ella.</p>
+		<h2>{t.list.heading(2 ** borrowed, cidr(parent))} <Eli10Chip topic="subnetList" /></h2>
+		<Eli10Note topic="subnetList" />
+		<p class="nota">{t.list.hint}</p>
 
 		<div class="mapa">
 			{#each subnets as subnet, i (subnet.network)}
@@ -313,8 +352,8 @@
 					type="button"
 					class="mono"
 					class:actual={contains(subnet, ip)}
-					title="{formatIp(subnet.network)}/{subnet.prefix}"
-					aria-label="Subred {i + 1}: {formatIp(subnet.network)}/{subnet.prefix}"
+					title={cidr(subnet)}
+					aria-label={t.list.subnetLabel(i + 1, cidr(subnet))}
 					onclick={() => moveTo(subnet)}
 				>
 					{#if subnets.length <= 8}{formatIp(subnet.network)}{/if}
@@ -329,22 +368,18 @@
 			<table>
 				<thead>
 					<tr>
-						<th>N.º</th>
-						<th>Dirección de red</th>
-						<th>Puerta de enlace</th>
-						<th>Último equipo</th>
-						<th>Broadcast</th>
+						<th>{t.list.columns.number}</th>
+						<th>{t.list.columns.network}</th>
+						<th>{t.list.columns.gateway}</th>
+						<th>{t.list.columns.last}</th>
+						<th>{t.list.columns.broadcast}</th>
 					</tr>
 				</thead>
 				<tbody class="mono">
 					{#each subnets as subnet, i (subnet.network)}
 						<tr class:actual={contains(subnet, ip)}>
 							<td>{i + 1}</td>
-							<td>
-								<button type="button" onclick={() => moveTo(subnet)}>
-									{formatIp(subnet.network)}/{subnet.prefix}
-								</button>
-							</td>
+							<td><button type="button" onclick={() => moveTo(subnet)}>{cidr(subnet)}</button></td>
 							<td>{formatIp(subnet.firstHost)}</td>
 							<td>{formatIp(subnet.lastHost)}</td>
 							<td>{formatIp(subnet.broadcast)}</td>
@@ -357,14 +392,13 @@
 {/if}
 
 <section class="alcance">
-	<h2>¿Entrega directa o por la puerta de enlace?</h2>
-	<p class="nota">
-		Un equipo compara la red del destino con la suya. Si coinciden, entrega directamente; si no, envía
-		el paquete a su puerta de enlace.
-	</p>
-	<label class="campo">
-		<span>Dirección IP de destino</span>
+	<h2>{t.delivery.heading} <Eli10Chip topic="delivery" /></h2>
+	<Eli10Note topic="delivery" />
+	<p class="nota">{t.delivery.intro}</p>
+	<div class="campo">
+		<label class="etiqueta" for="campo-destino">{t.delivery.destination}</label>
 		<input
+			id="campo-destino"
 			class="mono"
 			type="text"
 			inputmode="decimal"
@@ -373,32 +407,54 @@
 			placeholder={formatIp(current.lastHost)}
 			bind:value={otherText}
 		/>
-	</label>
+	</div>
 	{#if other !== null}
 		{#if contains(current, other)}
 			<p class="veredicto misma">
-				<b>Misma red.</b>
-				{formatIp(other)} también pertenece a {formatIp(current.network)}/{effective}.
-				{formatIp(ip)} pregunta por ARP la MAC del destino y le entrega la trama directamente, sin pasar
-				por el router.
+				<b>{t.delivery.sameLead}</b>
+				{t.delivery.same(formatIp(other), cidr(current), formatIp(ip))}
 			</p>
 		{:else}
 			<p class="veredicto otra">
-				<b>Otra red.</b>
-				{formatIp(other)} pertenece a {formatIp(subnetOf(other, effective).network)}/{effective}, no a
-				{formatIp(current.network)}/{effective}.
-				{formatIp(ip)} pregunta por ARP la MAC de su puerta de enlace y le envía el paquete para que el
-				router lo encamine.
+				<b>{t.delivery.otherLead}</b>
+				{t.delivery.other(
+					formatIp(other),
+					cidr(subnetOf(other, effective)),
+					cidr(current),
+					formatIp(ip)
+				)}
 			</p>
 		{/if}
 	{:else if otherText.trim() !== ''}
-		<p class="error">Escribe una dirección completa, por ejemplo {formatIp(current.lastHost)}.</p>
+		<p class="error">{t.delivery.error(formatIp(current.lastHost))}</p>
 	{/if}
 </section>
 
 <style>
-	h1 {
+	.cabecera {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: center;
+		justify-content: space-between;
+		gap: 0.75rem 1.5rem;
 		margin-top: 1rem;
+	}
+
+	.todas {
+		padding: 0.4rem 0.9rem;
+		border: 1px solid var(--nota-borde);
+		border-radius: 999px;
+		background: var(--superficie);
+		font-size: 0.95rem;
+		font-weight: 600;
+	}
+
+	.todas:hover,
+	.todas[aria-pressed='true'] {
+		background: var(--nota);
+	}
+
+	h1 {
 		font-size: clamp(1.75rem, 4vw, 2.5rem);
 		font-weight: 650;
 	}
@@ -439,9 +495,17 @@
 		gap: 0.25rem;
 	}
 
-	.campo > span {
+	.etiqueta {
 		font-size: 0.875rem;
 		font-weight: 600;
+	}
+
+	.notas {
+		flex-basis: 100%;
+	}
+
+	.notas:empty {
+		display: none;
 	}
 
 	.campo input,
@@ -603,6 +667,10 @@
 	dd.rango {
 		font-size: 1.05rem;
 		line-height: 1.75;
+	}
+
+	dd.eli {
+		font-size: inherit;
 	}
 
 	dd.detalle {

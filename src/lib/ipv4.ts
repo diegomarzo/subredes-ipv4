@@ -107,30 +107,39 @@ export function roleOf(ip: number, subnet: Subnet): AddressRole {
 	return 'host';
 }
 
+export type AddressKindId =
+	| 'private'
+	| 'loopback'
+	| 'linkLocal'
+	| 'thisNetwork'
+	| 'multicast'
+	| 'reserved'
+	| 'public';
+
 export interface AddressKind {
-	name: string;
-	detail: string;
+	id: AddressKindId;
+	/** Bloque especial al que pertenece, en notación CIDR; null si es una dirección pública. */
+	range: string | null;
 }
 
-const RANGES: { cidr: [string, number]; name: string; detail: string }[] = [
-	{ cidr: ['10.0.0.0', 8], name: 'Privada', detail: 'Rango privado 10.0.0.0/8' },
-	{ cidr: ['172.16.0.0', 12], name: 'Privada', detail: 'Rango privado 172.16.0.0/12' },
-	{ cidr: ['192.168.0.0', 16], name: 'Privada', detail: 'Rango privado 192.168.0.0/16' },
-	{ cidr: ['127.0.0.0', 8], name: 'Loopback', detail: 'Pruebas internas en el propio equipo (127.0.0.0/8)' },
-	{ cidr: ['169.254.0.0', 16], name: 'Enlace local', detail: 'Autoconfiguración sin DHCP (169.254.0.0/16)' },
-	{ cidr: ['0.0.0.0', 8], name: 'Reservada', detail: '«Esta red» (0.0.0.0/8)' },
-	{ cidr: ['224.0.0.0', 4], name: 'Multidifusión', detail: 'Multicast, antigua clase D (224.0.0.0/4)' },
-	{ cidr: ['240.0.0.0', 4], name: 'Reservada', detail: 'Antigua clase E (240.0.0.0/4)' }
+const RANGES: { base: string; prefix: number; id: AddressKindId }[] = [
+	{ base: '10.0.0.0', prefix: 8, id: 'private' },
+	{ base: '172.16.0.0', prefix: 12, id: 'private' },
+	{ base: '192.168.0.0', prefix: 16, id: 'private' },
+	{ base: '127.0.0.0', prefix: 8, id: 'loopback' },
+	{ base: '169.254.0.0', prefix: 16, id: 'linkLocal' },
+	{ base: '0.0.0.0', prefix: 8, id: 'thisNetwork' },
+	{ base: '224.0.0.0', prefix: 4, id: 'multicast' },
+	{ base: '240.0.0.0', prefix: 4, id: 'reserved' }
 ];
 
 export function kindOf(ip: number): AddressKind {
 	for (const range of RANGES) {
-		const base = parseIp(range.cidr[0])!;
-		if (contains(subnetOf(base, range.cidr[1]), ip)) {
-			return { name: range.name, detail: range.detail };
+		if (contains(subnetOf(parseIp(range.base)!, range.prefix), ip)) {
+			return { id: range.id, range: `${range.base}/${range.prefix}` };
 		}
 	}
-	return { name: 'Pública', detail: 'Encaminable en Internet' };
+	return { id: 'public', range: null };
 }
 
 export interface AddressClass {

@@ -1,24 +1,24 @@
 <script lang="ts">
 	import { resolve } from '$app/paths';
+	import { i18n } from '$lib/i18n/index.svelte';
 	import { tools } from '$lib/tools';
 </script>
 
 <svelte:head>
-	<title>Fundamentos de Redes: herramientas visuales</title>
+	<title>{i18n.t.home.title}</title>
 </svelte:head>
 
-<h1>Herramientas para ver cómo funciona una red</h1>
-<p class="intro">
-	Cada herramienta acompaña a un tema de la asignatura. Cambia los valores y observa qué ocurre.
-</p>
+<h1>{i18n.t.home.heading}</h1>
+<p class="intro">{i18n.t.home.intro}</p>
 
 <ul>
-	{#each tools as tool (tool.path)}
+	{#each tools as tool (tool.id)}
+		{@const text = i18n.t.tools[tool.id]}
 		<li>
 			<a href={resolve(tool.path)}>
-				<span class="unidad">{tool.unit}</span>
-				<h2>{tool.title}</h2>
-				<p>{tool.summary}</p>
+				<span class="unidad">{text.unit}</span>
+				<h2>{text.title}</h2>
+				<p>{text.summary}</p>
 			</a>
 		</li>
 	{/each}

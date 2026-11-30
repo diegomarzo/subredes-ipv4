@@ -1,5 +1,9 @@
 <script lang="ts">
+	import type { Eli10Topic } from '$lib/eli10.svelte';
+	import { i18n } from '$lib/i18n/index.svelte';
 	import { bits, maskFromPrefix, octets } from '$lib/ipv4';
+	import Eli10Chip from './Eli10Chip.svelte';
+	import Eli10Note from './Eli10Note.svelte';
 
 	interface Props {
 		ip: number;
@@ -16,6 +20,7 @@
 	const WEIGHTS = [128, 64, 32, 16, 8, 4, 2, 1];
 	const OCTETS = [0, 1, 2, 3];
 
+	const t = $derived(i18n.t.subnets.grid);
 	const effective = $derived(prefix + borrowed);
 	const mask = $derived(maskFromPrefix(effective));
 	const network = $derived((ip & mask) >>> 0);
@@ -79,9 +84,13 @@
 	}
 </script>
 
-{#snippet row(label: string, value: number, kind: 'ip' | 'mask' | 'network')}
+{#snippet row(label: string, value: number, kind: 'ip' | 'mask' | 'network', topic?: Eli10Topic)}
 	<div class="fila">
-		<p class="rotulo">{label}</p>
+		<p class="rotulo">
+			{label}
+			{#if topic}<Eli10Chip {topic} />{/if}
+		</p>
+		{#if topic}<div class="nota"><Eli10Note {topic} /></div>{/if}
 		<div class="octetos">
 			{#each OCTETS as o (o)}
 				<div class="octeto">
@@ -95,7 +104,7 @@
 									class="celda mono {zone(index)}"
 									class:uno={bit === 1}
 									data-bit={index}
-									aria-label="Bit {index + 1} de la dirección, vale {bit}. Pulsa para invertirlo."
+									aria-label={t.bitLabel(index + 1, bit)}
 									onclick={() => onToggleBit(index)}>{bit}</button
 								>
 							{:else}
@@ -125,17 +134,22 @@
 			{/each}
 		</div>
 
-		{@render row('Dirección IP', ip, 'ip')}
-		{@render row(borrowed ? 'Máscara de subred' : 'Máscara de red', mask, 'mask')}
-		<p class="operacion">Dirección IP <span class="mono">AND</span> máscara, bit a bit</p>
-		{@render row(borrowed ? 'Dirección de la subred' : 'Dirección de red', network, 'network')}
+		{@render row(t.rowIp, ip, 'ip', 'bits')}
+		{@render row(borrowed ? t.rowSubnetMask : t.rowMask, mask, 'mask', 'maskBits')}
+		<p class="operacion">
+			{t.andBefore} <span class="mono">AND</span>
+			{t.andAfter}
+			<Eli10Chip topic="and" />
+		</p>
+		<div class="nota"><Eli10Note topic="and" /></div>
+		{@render row(borrowed ? t.rowSubnet : t.rowNetwork, network, 'network')}
 
 		<div class="frontera red" style={position(prefix)}>
 		<div
 			class="agarre"
 			role="slider"
 			tabindex="0"
-			aria-label="Prefijo de la red (CIDR)"
+			aria-label={t.prefixSlider}
 			aria-valuemin={0}
 			aria-valuemax={32}
 			aria-valuenow={prefix}
@@ -155,38 +169,31 @@
 				class="agarre"
 				role="slider"
 				tabindex="0"
-				aria-label="Prefijo de las subredes"
+				aria-label={t.subnetSlider}
 				aria-valuemin={prefix}
 				aria-valuemax={prefix + maxBorrowed}
 				aria-valuenow={effective}
-				aria-valuetext={borrowed ? `/${effective}` : 'Sin dividir'}
+				aria-valuetext={borrowed ? `/${effective}` : t.notSplit}
 				onpointerdown={(e) => startDrag('subred', e)}
 				onpointermove={drag}
 				onpointerup={() => (dragging = null)}
 				onpointercancel={() => (dragging = null)}
 				onkeydown={(e) => key('subred', e)}
 			>
-				<span class="asa mono">{borrowed ? `/${effective}` : 'subredes'}</span>
+				<span class="asa mono">{borrowed ? `/${effective}` : t.subnetsHandle}</span>
 			</div></div>
 		{/if}
 	</div>
 
 	<ul class="leyenda">
-		<li><i class="red"></i>Red: <b>{prefix}</b> {prefix === 1 ? 'bit' : 'bits'}</li>
+		<li><i class="red"></i>{t.legendNetwork}: <b>{prefix}</b> {t.bits(prefix)}</li>
 		{#if borrowed > 0}
-			<li>
-				<i class="subred"></i>Subred: <b>{borrowed}</b>
-				{borrowed === 1 ? 'bit prestado' : 'bits prestados'}
-			</li>
+			<li><i class="subred"></i>{t.legendSubnet}: <b>{borrowed}</b> {t.borrowedBits(borrowed)}</li>
 		{/if}
-		<li>
-			<i class="host"></i>Host: <b>{32 - effective}</b>
-			{32 - effective === 1 ? 'bit' : 'bits'}
-		</li>
-		<li class="pista-uso">
-			Arrastra las fronteras para cambiar la máscara. Pulsa un bit de la dirección para invertirlo.
-		</li>
+		<li><i class="host"></i>{t.legendHost}: <b>{32 - effective}</b> {t.bits(32 - effective)}</li>
+		<li class="pista-uso">{t.hint} <Eli10Chip topic="boundaries" /></li>
 	</ul>
+	<Eli10Note topic="boundaries" />
 </div>
 
 <style>
@@ -231,6 +238,12 @@
 	.rotulo {
 		font-size: 0.875rem;
 		font-weight: 600;
+	}
+
+	/* Las notas quedan por encima de las fronteras para que se puedan leer enteras. */
+	.nota {
+		position: relative;
+		z-index: 4;
 	}
 
 	.decimal {

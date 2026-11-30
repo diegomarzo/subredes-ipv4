@@ -20,6 +20,9 @@
 	--broadcast: #7b4b2a;
 	--broadcast-tinte: #efe1d6;
 	--error: #b3261e;
+	/* Explicaciones sencillas (ELI10): amarillo de nota adhesiva. */
+	--nota: #fff3bf;
+	--nota-borde: #d9a400;
 
 	--sans: 'Instrument Sans Variable', system-ui, sans-serif;
 	--mono: 'IBM Plex Mono', ui-monospace, monospace;
