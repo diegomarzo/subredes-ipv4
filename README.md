@@ -5,10 +5,9 @@ cambiando valores y observando el resultado. Todo está disponible en español y
 
 **Pruébalo:** https://subredes-ipv4.pages.dev
 
-> **English summary.** Nine interactive visual tools and twelve types of self-marking exercises for
-> units 1 to 3 of a Computer Networks course:
-> encapsulation, line coding, switch and CAM table, journey of a packet, IPv4 subnets, DHCP, routing
-> table, TTL/ping/traceroute and NAT. The interface is available in Spanish and English, and every
+> **English summary.** Eighteen interactive visual tools and twenty-one types of self-marking
+> exercises for the five units of a Computer Networks course, from encapsulation and subnetting to
+> TCP, HTTP, firewalls and cloud networking. The interface is available in Spanish and English, and every
 > concept has an "explain it like I'm 10" note. Jump to [Development](#desarrollo) for setup.
 
 ![Visualizador de subredes IPv4 con dos explicaciones ELI10 abiertas](docs/subredes-ipv4.png)
@@ -28,6 +27,15 @@ Cada herramienta indica a qué unidad pertenece y en qué diapositivas se explic
 | Tabla de rutas | 3. Nivel de red y enrutamiento | UD3, parte 2, diap. 7 a 9 | `/tabla-de-rutas` |
 | TTL, ping y traceroute | 3. Nivel de red y enrutamiento | UD3, parte 2, diap. 9 a 12 | `/ttl-ping-traceroute` |
 | NAT | 3. Nivel de red y enrutamiento | UD3, parte 2, diap. 11 | `/nat` |
+| Conexión TCP paso a paso | 4. Transporte, aplicación y seguridad | UD4, parte 1, diap. 7 a 11 | `/tcp` |
+| TCP o UDP | 4. Transporte, aplicación y seguridad | UD4, parte 1, diap. 9 a 13 | `/tcp-o-udp` |
+| Puertos y sockets | 4. Transporte, aplicación y seguridad | UD4, parte 1, diap. 16 | `/puertos` |
+| HTTP: petición y respuesta | 4. Transporte, aplicación y seguridad | UD4, parte 2, diap. 6 a 11 | `/http` |
+| DNS paso a paso | 4. Transporte, aplicación y seguridad | UD4, parte 2, diap. 12 | `/dns` |
+| Firewall y ACL | 4. Transporte, aplicación y seguridad | UD4, parte 2, diap. 14 a 16 | `/firewall` |
+| IaaS, PaaS y SaaS | 5. Redes en la nube | UD5, diap. 5 a 8 | `/modelos-nube` |
+| Diseña una VPC | 5. Redes en la nube | UD5, diap. 9 a 12 y 14 | `/vpc` |
+| Alta disponibilidad y escalado | 5. Redes en la nube | UD5, diap. 13 | `/alta-disponibilidad` |
 
 Todas comparten lo mismo:
 
@@ -56,16 +64,33 @@ Todas comparten lo mismo:
   y qué mensaje ICMP vuelve; el modo traceroute lanza las sondas una a una.
 - **NAT.** Tres equipos de casa salen a Internet por una única dirección pública; se ve cómo el
   router cambia las direcciones y rellena su tabla de traducción.
+- **Conexión TCP.** El saludo en tres pasos y un envío de datos, con los números de secuencia y de
+  confirmación calculados a partir de los valores iniciales que se elijan.
+- **TCP o UDP.** El mismo mensaje por los dos protocolos, eligiendo qué trozos se pierden: TCP los
+  reenvía y UDP deja huecos.
+- **Puertos y sockets.** Varias aplicaciones abren conexiones a la vez y se ve cómo el puerto lleva
+  cada respuesta a su programa.
+- **HTTP.** Se elige método y recurso, y un servidor de prueba responde con el código de estado que
+  corresponde. Incluye la comparación entre HTTP y HTTPS.
+- **DNS.** Cómo un nombre se convierte en una dirección IP, la primera vez y cuando ya está guardado.
+- **Firewall y ACL.** Lista de reglas editable y ordenable, con paquetes de prueba para ver cuál
+  decide.
+- **IaaS, PaaS y SaaS.** Qué gestiona el usuario y qué el proveedor en cada modelo.
+- **Diseña una VPC.** Interruptores para el Internet Gateway, el NAT Gateway, las rutas y las reglas
+  de seguridad, con el tráfico que pasa en cada caso.
+- **Alta disponibilidad.** Instancias repartidas en zonas, fallos simulados y escalado automático.
 
 ## Ejercicios
 
-En `/ejercicios` hay doce tipos de ejercicio con corrección automática, repartidos por unidad:
+En `/ejercicios` hay veintiún tipos de ejercicio con corrección automática, repartidos por unidad:
 
 | Unidad | Ejercicios |
 | --- | --- |
 | 1 | Capas y encapsulación |
 | 2 | Señal MLT-3, 4B/5B con inicio de trama, Qué hace el switch, Direcciones de una trama |
 | 3 | Datos de una red, Dividir en subredes, ¿Entrega directa o puerta de enlace?, Mensajes de DHCP, Elegir la ruta, TTL y mensajes ICMP, Direcciones con NAT |
+| 4 | ¿TCP o UDP?, Saludo en tres pasos, Puertos y sockets, Métodos y códigos de HTTP, Reglas de un firewall |
+| 5 | IaaS, PaaS o SaaS, Direcciones de una VPC, Subredes públicas y privadas, Zonas de disponibilidad |
 
 - **Números distintos cada vez.** Cada ejercicio se genera al azar y su solución se calcula con la
   misma lógica que usan las herramientas.

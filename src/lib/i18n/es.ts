@@ -21,10 +21,12 @@ export const es = {
 		names: {
 			1: 'Fundamentos y modelos de referencia',
 			2: 'Nivel físico y nivel de enlace',
-			3: 'Nivel de red y enrutamiento'
+			3: 'Nivel de red y enrutamiento',
+			4: 'Nivel de transporte, nivel de aplicación y seguridad',
+			5: 'Redes en la nube: introducción a AWS'
 		} as Record<number, string>,
-		source: (unit: number, part: number, slides: string) =>
-			`Presentación UD${unit}, parte ${part}, ${slides.includes('-') ? 'diapositivas' : 'diapositiva'} ${slides.replace('-', ' a ')}`,
+		source: (unit: number, part: number | undefined, slides: string) =>
+			`Presentación UD${unit}${part ? `, parte ${part}` : ''}, ${slides.includes('-') ? 'diapositivas' : 'diapositiva'} ${slides.replace('-', ' a ')}`,
 		seenIn: 'Se explica en:',
 		allTools: 'Todas las herramientas'
 	},
@@ -81,6 +83,51 @@ export const es = {
 			title: 'NAT',
 			summary:
 				'Envía peticiones desde varios equipos de casa y observa cómo el router cambia las direcciones y rellena su tabla de traducción.'
+		},
+		tcp: {
+			title: 'Conexión TCP paso a paso',
+			summary:
+				'Sigue el saludo en tres pasos y el envío de datos, y mira cómo cambian los números de secuencia, las confirmaciones y los indicadores de la cabecera.'
+		},
+		tcpUdp: {
+			title: 'TCP o UDP',
+			summary:
+				'Envía el mismo mensaje por los dos protocolos, haz que se pierdan segmentos por el camino y compara qué llega y cuánto cuesta.'
+		},
+		ports: {
+			title: 'Puertos y sockets',
+			summary:
+				'Abre conexiones desde varias aplicaciones a la vez y observa cómo los puertos llevan cada respuesta al programa correcto.'
+		},
+		http: {
+			title: 'HTTP: petición y respuesta',
+			summary:
+				'Elige método y recurso, mira las secciones de la petición y descubre qué código de estado responde el servidor y por qué. Compara HTTP con HTTPS.'
+		},
+		dns: {
+			title: 'DNS paso a paso',
+			summary:
+				'Sigue cómo un nombre de dominio se convierte en una dirección IP, y qué cambia cuando la respuesta ya está guardada.'
+		},
+		firewall: {
+			title: 'Firewall y ACL',
+			summary:
+				'Escribe una lista de reglas, lanza paquetes de prueba y comprueba qué regla decide si pasan o se bloquean.'
+		},
+		cloudModels: {
+			title: 'IaaS, PaaS y SaaS',
+			summary:
+				'Compara los modelos de servicio en la nube: qué gestionas tú y qué gestiona el proveedor en cada uno.'
+		},
+		vpc: {
+			title: 'Diseña una VPC',
+			summary:
+				'Activa y desactiva el Internet Gateway, el NAT Gateway y las reglas de seguridad para ver qué subred es pública, cuál es privada y qué tráfico pasa.'
+		},
+		availability: {
+			title: 'Alta disponibilidad y escalado',
+			summary:
+				'Reparte instancias entre zonas de disponibilidad, simula el fallo de una zona y deja que el escalado automático responda a la carga.'
 		}
 	},
 

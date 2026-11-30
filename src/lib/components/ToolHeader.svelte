@@ -43,7 +43,7 @@
 <p class="resumen">{text.summary}</p>
 <p class="fuentes">
 	{units.seenIn}
-	{#each tool.sources as source, i (source.unit + '-' + source.part)}
+	{#each tool.sources as source, i (source.unit + '-' + source.part + '-' + source.slides)}
 		{i > 0 ? '; ' : ''}{units.source(source.unit, source.part, source.slides)}
 	{/each}.
 </p>
@@ -80,6 +80,14 @@
 
 	.unidad.u3 {
 		border-left-color: var(--host);
+	}
+
+	.unidad.u4 {
+		border-left-color: var(--broadcast);
+	}
+
+	.unidad.u5 {
+		border-left-color: var(--nube);
 	}
 
 	.cabecera {

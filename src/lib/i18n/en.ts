@@ -20,10 +20,12 @@ export const en: Messages = {
 		names: {
 			1: 'Fundamentals and reference models',
 			2: 'Physical layer and data link layer',
-			3: 'Network layer and routing'
+			3: 'Network layer and routing',
+			4: 'Transport layer, application layer and security',
+			5: 'Cloud networking: introduction to AWS'
 		},
 		source: (unit, part, slides) =>
-			`Presentation UD${unit}, part ${part}, ${slides.includes('-') ? 'slides' : 'slide'} ${slides.replace('-', ' to ')}`,
+			`Presentation UD${unit}${part ? `, part ${part}` : ''}, ${slides.includes('-') ? 'slides' : 'slide'} ${slides.replace('-', ' to ')}`,
 		seenIn: 'Covered in:',
 		allTools: 'All tools'
 	},
@@ -80,6 +82,51 @@ export const en: Messages = {
 			title: 'NAT',
 			summary:
 				'Send requests from several devices at home and watch the router rewrite the addresses and fill in its translation table.'
+		},
+		tcp: {
+			title: 'TCP connection step by step',
+			summary:
+				'Follow the three-way handshake and a data exchange, and watch the sequence numbers, acknowledgements and header flags change.'
+		},
+		tcpUdp: {
+			title: 'TCP or UDP',
+			summary:
+				'Send the same message over both protocols, make segments get lost on the way and compare what arrives and what it costs.'
+		},
+		ports: {
+			title: 'Ports and sockets',
+			summary:
+				'Open connections from several applications at once and watch how ports take each answer to the right program.'
+		},
+		http: {
+			title: 'HTTP: request and response',
+			summary:
+				'Choose a method and a resource, look at the sections of the request and find out which status code the server answers and why. Compare HTTP with HTTPS.'
+		},
+		dns: {
+			title: 'DNS step by step',
+			summary:
+				'Follow how a domain name becomes an IP address, and what changes when the answer is already stored.'
+		},
+		firewall: {
+			title: 'Firewall and ACL',
+			summary:
+				'Write a list of rules, fire test packets and check which rule decides whether they pass or get blocked.'
+		},
+		cloudModels: {
+			title: 'IaaS, PaaS and SaaS',
+			summary:
+				'Compare the cloud service models: what you manage and what the provider manages in each one.'
+		},
+		vpc: {
+			title: 'Design a VPC',
+			summary:
+				'Switch the Internet Gateway, the NAT Gateway and the security rules on and off to see which subnet is public, which is private and what traffic gets through.'
+		},
+		availability: {
+			title: 'High availability and scaling',
+			summary:
+				'Spread instances across availability zones, simulate a zone failure and let auto scaling respond to the load.'
 		}
 	},
 

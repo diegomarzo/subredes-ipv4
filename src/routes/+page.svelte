@@ -19,7 +19,7 @@
 	<span>{messages[i18n.locale].ui.homeLink}</span>
 </a>
 
-{#each [1, 2, 3] as unit (unit)}
+{#each [1, 2, 3, 4, 5] as unit (unit)}
 	<section class="unidad u{unit}">
 		<h2><span>{i18n.t.units.label(unit)}</span> {i18n.t.units.names[unit]}</h2>
 		<ul>
@@ -30,7 +30,7 @@
 						<h3>{text.title}</h3>
 						<p>{text.summary}</p>
 						<p class="fuente">
-							{#each tool.sources as source, i (source.unit + '-' + source.part)}
+							{#each tool.sources as source, i (source.unit + '-' + source.part + '-' + source.slides)}
 								{i > 0 ? '; ' : ''}{i18n.t.units.source(source.unit, source.part, source.slides)}
 							{/each}
 						</p>
@@ -89,6 +89,14 @@
 
 	.unidad.u3 {
 		--color: var(--host);
+	}
+
+	.unidad.u4 {
+		--color: var(--broadcast);
+	}
+
+	.unidad.u5 {
+		--color: var(--nube);
 	}
 
 	h2 {

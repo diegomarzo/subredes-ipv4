@@ -63,6 +63,7 @@ const es = {
 		number: (seed: number) => `Ejercicio n.º ${seed}`,
 		table4b5b: 'Tabla 4B/5B',
 		routeTable: { network: 'Red destino', out: 'Salida', default: 'ruta por defecto' },
+		ruleTable: { number: 'N.º', action: 'Acción', source: 'Origen', protocol: 'Protocolo', port: 'Puerto de destino', permit: 'Permitir', deny: 'Denegar', any: 'Cualquiera' },
 		practise: 'Practicar con ejercicios de este tema',
 		nav: { tools: 'Herramientas', exercises: 'Ejercicios' },
 		homeHeading: 'Ejercicios con corrección automática',
@@ -336,6 +337,224 @@ const es = {
 				'Al volver, el router sustituye la IP de destino pública por la IP privada del portátil.',
 				'La dirección privada del router (su lado de casa) no aparece en estos paquetes: solo sirve de puerta de enlace.'
 			]
+		},
+		transport: {
+			title: '¿TCP o UDP?',
+			summary: 'Elige el protocolo de transporte adecuado para cada servicio.',
+			statement: () => ['Indica qué protocolo de transporte conviene más en cada caso.'],
+			labels: {
+				case: (name) =>
+					({
+						web: 'Cargar una página web',
+						email: 'Enviar un correo electrónico',
+						download: 'Descargar un archivo PDF',
+						videoCall: 'Una videollamada',
+						game: 'Un videojuego en línea de acción',
+						voice: 'Una llamada de voz por Internet'
+					})[name as string]!
+			},
+			option: (value) => ({ tcp: 'TCP', udp: 'UDP' })[value],
+			explain: () => [
+				'TCP prioriza la fiabilidad: confirma la recepción, reenvía lo que se pierde y mantiene el orden. Conviene cuando todo tiene que llegar bien, como una página web, un correo o un archivo.',
+				'UDP prioriza la velocidad: no establece conexión ni comprueba la entrega. Conviene en tiempo real, donde es mejor perder un instante que quedarse esperando, como una videollamada, una llamada de voz o un juego.'
+			]
+		},
+		handshake: {
+			title: 'Saludo en tres pasos',
+			summary: 'Calcula los números de confirmación de una conexión TCP.',
+			statement: (p) => [
+				`Un cliente abre una conexión TCP con un servidor. El número de secuencia inicial del cliente es ${p.clientIsn} y el del servidor es ${p.serverIsn}.`
+			],
+			labels: {
+				flags: () => '¿Qué indicadores lleva el segundo segmento del saludo, el que envía el servidor?',
+				synAck: () => '¿Qué número de confirmación lleva ese segundo segmento?',
+				ack: () => '¿Qué número de confirmación lleva el tercer segmento, el que envía el cliente?',
+				dataAck: (length) =>
+					`Después, el cliente envía ${length} bytes de datos. ¿Con qué número los confirma el servidor?`
+			},
+			option: (value) => ({ syn: 'SYN', synAck: 'SYN y ACK', ack: 'Solo ACK', fin: 'FIN' })[value],
+			explain: (p) => [
+				'El saludo son tres segmentos: SYN (cliente), SYN + ACK (servidor) y ACK (cliente).',
+				`Cada lado confirma el número de secuencia inicial del otro más 1: el servidor confirma ${p.clientIsn} + 1 = ${p.clientIsn + 1}, y el cliente confirma ${p.serverIsn} + 1 = ${p.serverIsn + 1}.`,
+				`Los datos empiezan en el número de secuencia ${p.firstData}. Al recibir ${p.length} bytes, el servidor confirma el siguiente que espera: ${p.firstData} + ${p.length} = ${p.firstData + p.length}.`
+			]
+		},
+		socket: {
+			title: 'Puertos y sockets',
+			summary: 'Identifica qué servicio recibe un segmento y a dónde vuelve la respuesta.',
+			statement: (p) => [
+				`El servidor ${p.server} ofrece tres servicios: HTTP en el puerto 80, HTTPS en el 443 y SSH en el 22.`,
+				`Le llega un segmento desde el socket ${p.client}:${p.clientPort} con puerto de destino ${p.servicePort}.`
+			],
+			labels: {
+				service: () => '¿Qué servicio recibe el segmento?',
+				replyPort: () => '¿A qué puerto de destino se envía la respuesta?',
+				replySource: () => '¿Cuál es el socket de origen de la respuesta?'
+			},
+			option: (value) => ({ http: 'HTTP', https: 'HTTPS', ssh: 'SSH' })[value],
+			explain: (p) => [
+				`El puerto de destino, ${p.servicePort}, identifica el servicio dentro del servidor.`,
+				`La respuesta vuelve por donde vino: su destino es el socket del cliente, ${p.client}:${p.clientPort}.`,
+				`Su origen es el socket del servicio que responde: ${p.server}:${p.servicePort}.`
+			]
+		},
+		http: {
+			title: 'Métodos y códigos de HTTP',
+			summary: 'Relaciona cada situación con su código de estado y cada acción con su método.',
+			statement: () => ['Responde a estas dos preguntas sobre HTTP.'],
+			labels: {
+				status: (code) =>
+					`¿Qué código de estado responde el servidor si ${
+						{
+							'200': 'la solicitud se ha procesado correctamente',
+							'201': 'se ha creado correctamente un recurso nuevo',
+							'204': 'la solicitud ha tenido éxito pero no hay contenido que devolver',
+							'301': 'el recurso se ha movido de forma permanente a otra dirección',
+							'400': 'la solicitud está mal formada',
+							'401': 'el recurso requiere autenticación y el cliente no la ha enviado',
+							'403': 'el cliente está autenticado pero no tiene permiso para ese recurso',
+							'404': 'el recurso solicitado no existe',
+							'405': 'el recurso existe pero no admite el método utilizado',
+							'500': 'se produce un error interno inesperado en el servidor',
+							'503': 'el servicio no está disponible temporalmente'
+						}[code as string]
+					}?`,
+				method: (method) =>
+					`¿Qué método se usa para ${
+						{
+							GET: 'solicitar un recurso sin modificarlo',
+							POST: 'enviar datos que crean un recurso nuevo',
+							PUT: 'sustituir por completo un recurso existente',
+							DELETE: 'eliminar un recurso',
+							HEAD: 'pedir solo las cabeceras de la respuesta, sin el cuerpo',
+							OPTIONS: 'consultar qué métodos admite un recurso'
+						}[method as string]
+					}?`
+			},
+			explain: () => [
+				'La primera cifra del código indica la familia: 2xx éxito, 3xx redirección, 4xx error del cliente y 5xx error del servidor.',
+				'Para los métodos: GET lee, POST crea, PUT sustituye y DELETE borra. HEAD pide solo las cabeceras y OPTIONS pregunta qué se admite.'
+			]
+		},
+		firewall: {
+			title: 'Reglas de un firewall',
+			summary: 'Decide si un paquete pasa y qué regla de la lista lo determina.',
+			statement: (p) => [
+				'Un firewall aplica la lista de reglas que ves debajo, de arriba abajo. Lo que ninguna regla permite se deniega.',
+				`Llega un paquete ${p.packet.protocol.toUpperCase()} desde ${p.packet.source} con puerto de destino ${p.packet.port}.`
+			],
+			labels: {
+				result: () => '¿Qué hace el firewall con el paquete?',
+				rule: () => '¿Qué regla lo decide?'
+			},
+			option: (value) =>
+				({ permit: 'Lo permite', deny: 'Lo bloquea', default: 'Ninguna: se aplica la denegación por defecto' })[value] ??
+				`La regla ${value}`,
+			explain: (p) => [
+				'El firewall lee las reglas en orden y se detiene en la primera que encaja en origen, protocolo y puerto.',
+				p.decidedBy === null
+					? 'Ninguna regla encaja con este paquete, así que se aplica la denegación por defecto: se bloquea.'
+					: `La primera que encaja es la regla ${p.decidedBy + 1}, que ${p.allowed ? 'permite' : 'deniega'}: el paquete ${p.allowed ? 'pasa' : 'se bloquea'}.`
+			]
+		},
+		cloudModel: {
+			title: 'IaaS, PaaS o SaaS',
+			summary: 'Clasifica servicios y necesidades según el modelo de servicio.',
+			statement: () => ['Indica a qué modelo de servicio en la nube corresponde cada caso.'],
+			labels: {
+				case: (name) =>
+					({
+						ec2: 'Amazon EC2: máquinas virtuales en las que gestionas el sistema operativo',
+						vpc: 'Amazon VPC: diseñas la red, las subredes y las tablas de rutas',
+						servers: 'Quieres configurar tú los servidores',
+						beanstalk: 'Elastic Beanstalk: despliegas tu aplicación sin gestionar servidores',
+						rds: 'Amazon RDS: una base de datos gestionada por el proveedor',
+						deploy: 'Solo quieres desplegar tu código',
+						gmail: 'Gmail',
+						zoom: 'Zoom',
+						useApp: 'Solo quieres usar una aplicación ya hecha'
+					})[name as string]!
+			},
+			option: (value) => ({ iaas: 'IaaS', paas: 'PaaS', saas: 'SaaS' })[value],
+			explain: () => [
+				'IaaS: el proveedor da la infraestructura (red, servidores, almacenamiento) y tú la configuras. Más control y más responsabilidad.',
+				'PaaS: el proveedor gestiona la infraestructura y el entorno de ejecución; tú despliegas tu código.',
+				'SaaS: el proveedor ofrece la aplicación completa y tú solo la usas.'
+			]
+		},
+		vpcCidr: {
+			title: 'Direcciones de una VPC',
+			summary: 'Calcula el tamaño de una VPC y qué subredes caben en ella.',
+			statement: (p) => [`Se crea una VPC con el bloque de direcciones ${p.vpc}.`],
+			labels: {
+				size: () => '¿Cuántas direcciones IP tiene la VPC?',
+				fits: () => '¿Cuáles de estos bloques pueden ser subredes de la VPC? Marca todos los que correspondan.'
+			},
+			explain: (p) => [
+				`Un prefijo /${p.prefix} deja ${p.hostBits} bits libres: 2 elevado a ${p.hostBits} son ${p.size} direcciones.`,
+				'Una subred tiene que estar entera dentro del bloque de la VPC: sus direcciones deben empezar igual que las de la VPC y su prefijo no puede ser más corto.',
+				`Caben: ${p.fits.join(', ')}.`
+			]
+		},
+		vpcAccess: {
+			title: 'Subredes públicas y privadas',
+			summary: 'Deduce qué tráfico pasa en una VPC a partir de su configuración.',
+			statement: (p) => [
+				'Una VPC tiene una subred web, con un servidor web, y una subred de datos, con una base de datos. Su configuración es esta:',
+				`La VPC ${p.config.igw ? 'tiene' : 'no tiene'} un Internet Gateway.`,
+				`La subred web ${p.config.webRouteToIgw ? 'tiene' : 'no tiene'} una ruta hacia el Internet Gateway.`,
+				`La ACL de la subred web ${p.config.naclWebHttps ? 'permite' : 'bloquea'} HTTPS entrante, y el Security Group del servidor web lo ${p.config.sgWebHttps ? 'permite' : 'bloquea'}.`,
+				`${p.config.nat ? 'Hay' : 'No hay'} un NAT Gateway en la subred web, y la subred de datos ${p.config.dataRouteToNat ? 'tiene' : 'no tiene'} una ruta hacia el NAT Gateway.`
+			],
+			labels: {
+				webType: () => '¿Cómo es la subred web?',
+				web: () => '¿Puede un usuario de Internet abrir la página del servidor web por HTTPS?',
+				data: () => '¿Puede la base de datos salir a Internet para descargar actualizaciones?'
+			},
+			option: (value) => ({ public: 'Pública', private: 'Privada', yes: 'Sí', no: 'No' })[value],
+			explain: (p) => {
+				const reasons: Record<string, string> = {
+					noIgw: 'la VPC no tiene Internet Gateway',
+					noRoute: 'falta la ruta necesaria en la subred',
+					nacl: 'la ACL de la subred lo bloquea',
+					securityGroup: 'el Security Group del servidor lo bloquea',
+					noNat: 'no hay NAT Gateway',
+					natNeedsPublic: 'el NAT Gateway está en una subred que no tiene salida a Internet'
+				};
+				return [
+					`Una subred es pública cuando tiene una ruta hacia un Internet Gateway que existe. Aquí la subred web es ${p.webPublic ? 'pública' : 'privada'}.`,
+					p.webBlocker === null
+						? 'El tráfico HTTPS supera todos los pasos: Internet Gateway, ruta, ACL de la subred y Security Group.'
+						: `El tráfico HTTPS no llega al servidor web porque ${reasons[p.webBlocker]}.`,
+					p.dataBlocker === null
+						? 'La base de datos puede salir: su subred tiene ruta al NAT Gateway, y este tiene salida por el Internet Gateway.'
+						: `La base de datos no puede salir porque ${reasons[p.dataBlocker]}.`
+				];
+			}
+		},
+		availability: {
+			title: 'Zonas de disponibilidad',
+			summary: 'Calcula qué ocurre con un servicio cuando falla una zona.',
+			statement: (p) => [
+				`Un servicio tiene ${p.perZone[0]} ${p.perZone[0] === 1 ? 'instancia' : 'instancias'} en la zona a, ${p.perZone[1]} en la zona b y ${p.perZone[2]} en la zona c. Cada instancia atiende 200 peticiones por segundo.`,
+				`Falla la zona ${p.failed} mientras llegan ${p.load} peticiones por segundo. No hay escalado automático.`
+			],
+			labels: {
+				running: () => '¿Cuántas instancias quedan en marcha?',
+				state: () => '¿En qué estado queda el servicio?'
+			},
+			option: (value) =>
+				({
+					ok: 'Funciona con normalidad',
+					overloaded: 'Funciona, pero saturado: no puede atender toda la carga',
+					down: 'Caído: no queda ninguna instancia'
+				})[value],
+			explain: (p) => [
+				`Se pierden las instancias de la zona ${p.failed}. Quedan ${p.running} en marcha.`,
+				p.running === 0
+					? 'Sin ninguna instancia, el servicio se cae. Todas estaban en la zona que ha fallado: era un punto único de fallo.'
+					: `Su capacidad es ${p.running} × 200 = ${p.capacity} peticiones por segundo, ${p.capacity >= p.load ? `suficiente para las ${p.load} que llegan` : `menos que las ${p.load} que llegan`}.`
+			]
 		}
 	} satisfies Record<ExerciseId, ExerciseText>
 };
@@ -364,6 +583,7 @@ const en: { ui: typeof es.ui; items: Record<ExerciseId, ExerciseText> } = {
 		number: (seed) => `Exercise no. ${seed}`,
 		table4b5b: '4B/5B table',
 		routeTable: { network: 'Destination network', out: 'Output', default: 'default route' },
+		ruleTable: { number: 'No.', action: 'Action', source: 'Source', protocol: 'Protocol', port: 'Destination port', permit: 'Permit', deny: 'Deny', any: 'Any' },
 		practise: 'Practise with exercises on this topic',
 		nav: { tools: 'Tools', exercises: 'Exercises' },
 		homeHeading: 'Self-marking exercises',
@@ -636,6 +856,224 @@ const en: { ui: typeof es.ui; items: Record<ExerciseId, ExerciseText> } = {
 				"The server only sees the router's public IP, so it answers that.",
 				"On the way back, the router replaces the public destination IP with the laptop's private IP.",
 				"The router's private address (its home side) does not appear in these packets: it only serves as the gateway."
+			]
+		},
+		transport: {
+			title: 'TCP or UDP?',
+			summary: 'Choose the right transport protocol for each service.',
+			statement: () => ['Say which transport protocol suits each case best.'],
+			labels: {
+				case: (name) =>
+					({
+						web: 'Loading a web page',
+						email: 'Sending an email',
+						download: 'Downloading a PDF file',
+						videoCall: 'A video call',
+						game: 'A fast online action game',
+						voice: 'A voice call over the Internet'
+					})[name as string]!
+			},
+			option: (value) => ({ tcp: 'TCP', udp: 'UDP' })[value],
+			explain: () => [
+				'TCP puts reliability first: it acknowledges receipt, resends what is lost and keeps the order. It suits cases where everything must arrive right, like a web page, an email or a file.',
+				'UDP puts speed first: it sets up no connection and does not check delivery. It suits real time, where losing an instant is better than waiting, like a video call, a voice call or a game.'
+			]
+		},
+		handshake: {
+			title: 'Three-way handshake',
+			summary: 'Work out the acknowledgment numbers of a TCP connection.',
+			statement: (p) => [
+				`A client opens a TCP connection to a server. The client's initial sequence number is ${p.clientIsn} and the server's is ${p.serverIsn}.`
+			],
+			labels: {
+				flags: () => 'Which flags does the second segment of the handshake carry, the one the server sends?',
+				synAck: () => 'Which acknowledgment number does that second segment carry?',
+				ack: () => 'Which acknowledgment number does the third segment carry, the one the client sends?',
+				dataAck: (length) =>
+					`Then the client sends ${length} bytes of data. Which number does the server acknowledge them with?`
+			},
+			option: (value) => ({ syn: 'SYN', synAck: 'SYN and ACK', ack: 'ACK only', fin: 'FIN' })[value],
+			explain: (p) => [
+				'The handshake is three segments: SYN (client), SYN + ACK (server) and ACK (client).',
+				`Each side acknowledges the other's initial sequence number plus 1: the server acknowledges ${p.clientIsn} + 1 = ${p.clientIsn + 1}, and the client acknowledges ${p.serverIsn} + 1 = ${p.serverIsn + 1}.`,
+				`The data starts at sequence number ${p.firstData}. On receiving ${p.length} bytes, the server acknowledges the next one it expects: ${p.firstData} + ${p.length} = ${p.firstData + p.length}.`
+			]
+		},
+		socket: {
+			title: 'Ports and sockets',
+			summary: 'Identify which service gets a segment and where the reply goes.',
+			statement: (p) => [
+				`The server ${p.server} offers three services: HTTP on port 80, HTTPS on 443 and SSH on 22.`,
+				`A segment arrives from the socket ${p.client}:${p.clientPort} with destination port ${p.servicePort}.`
+			],
+			labels: {
+				service: () => 'Which service receives the segment?',
+				replyPort: () => 'Which destination port is the reply sent to?',
+				replySource: () => "What is the reply's source socket?"
+			},
+			option: (value) => ({ http: 'HTTP', https: 'HTTPS', ssh: 'SSH' })[value],
+			explain: (p) => [
+				`The destination port, ${p.servicePort}, identifies the service inside the server.`,
+				`The reply goes back the way it came: its destination is the client's socket, ${p.client}:${p.clientPort}.`,
+				`Its source is the socket of the service that answers: ${p.server}:${p.servicePort}.`
+			]
+		},
+		http: {
+			title: 'HTTP methods and status codes',
+			summary: 'Match each situation with its status code and each action with its method.',
+			statement: () => ['Answer these two questions about HTTP.'],
+			labels: {
+				status: (code) =>
+					`Which status code does the server answer if ${
+						{
+							'200': 'the request was processed correctly',
+							'201': 'a new resource was created correctly',
+							'204': 'the request succeeded but there is no content to return',
+							'301': 'the resource has moved permanently to another address',
+							'400': 'the request is malformed',
+							'401': 'the resource requires authentication and the client did not send it',
+							'403': 'the client is authenticated but has no permission for that resource',
+							'404': 'the requested resource does not exist',
+							'405': 'the resource exists but does not accept the method used',
+							'500': 'an unexpected internal error happens on the server',
+							'503': 'the service is temporarily unavailable'
+						}[code as string]
+					}?`,
+				method: (method) =>
+					`Which method is used to ${
+						{
+							GET: 'request a resource without modifying it',
+							POST: 'send data that creates a new resource',
+							PUT: 'completely replace an existing resource',
+							DELETE: 'delete a resource',
+							HEAD: 'ask only for the response headers, without the body',
+							OPTIONS: 'ask which methods a resource accepts'
+						}[method as string]
+					}?`
+			},
+			explain: () => [
+				'The first digit of the code gives the family: 2xx success, 3xx redirection, 4xx client error and 5xx server error.',
+				'For methods: GET reads, POST creates, PUT replaces and DELETE deletes. HEAD asks only for the headers and OPTIONS asks what is accepted.'
+			]
+		},
+		firewall: {
+			title: 'Firewall rules',
+			summary: 'Decide whether a packet passes and which rule in the list determines it.',
+			statement: (p) => [
+				'A firewall applies the list of rules shown below, from top to bottom. Whatever no rule permits is denied.',
+				`A ${p.packet.protocol.toUpperCase()} packet arrives from ${p.packet.source} with destination port ${p.packet.port}.`
+			],
+			labels: {
+				result: () => 'What does the firewall do with the packet?',
+				rule: () => 'Which rule decides it?'
+			},
+			option: (value) =>
+				({ permit: 'It permits it', deny: 'It blocks it', default: 'None: the default deny applies' })[value] ??
+				`Rule ${value}`,
+			explain: (p) => [
+				'The firewall reads the rules in order and stops at the first one that matches on source, protocol and port.',
+				p.decidedBy === null
+					? 'No rule matches this packet, so the default deny applies: it is blocked.'
+					: `The first one that matches is rule ${p.decidedBy + 1}, which ${p.allowed ? 'permits' : 'denies'}: the packet ${p.allowed ? 'passes' : 'is blocked'}.`
+			]
+		},
+		cloudModel: {
+			title: 'IaaS, PaaS or SaaS',
+			summary: 'Classify services and needs by service model.',
+			statement: () => ['Say which cloud service model each case corresponds to.'],
+			labels: {
+				case: (name) =>
+					({
+						ec2: 'Amazon EC2: virtual machines where you manage the operating system',
+						vpc: 'Amazon VPC: you design the network, the subnets and the route tables',
+						servers: 'You want to configure the servers yourself',
+						beanstalk: 'Elastic Beanstalk: you deploy your application without managing servers',
+						rds: 'Amazon RDS: a database managed by the provider',
+						deploy: 'You only want to deploy your code',
+						gmail: 'Gmail',
+						zoom: 'Zoom',
+						useApp: 'You only want to use a ready-made application'
+					})[name as string]!
+			},
+			option: (value) => ({ iaas: 'IaaS', paas: 'PaaS', saas: 'SaaS' })[value],
+			explain: () => [
+				'IaaS: the provider gives the infrastructure (network, servers, storage) and you configure it. More control and more responsibility.',
+				'PaaS: the provider manages the infrastructure and the runtime environment; you deploy your code.',
+				'SaaS: the provider offers the complete application and you just use it.'
+			]
+		},
+		vpcCidr: {
+			title: 'Addresses in a VPC',
+			summary: 'Work out the size of a VPC and which subnets fit inside it.',
+			statement: (p) => [`A VPC is created with the address block ${p.vpc}.`],
+			labels: {
+				size: () => 'How many IP addresses does the VPC have?',
+				fits: () => 'Which of these blocks can be subnets of the VPC? Tick all that apply.'
+			},
+			explain: (p) => [
+				`A /${p.prefix} prefix leaves ${p.hostBits} bits free: 2 to the power of ${p.hostBits} is ${p.size} addresses.`,
+				"A subnet has to sit entirely inside the VPC's block: its addresses must start the same way as the VPC's and its prefix cannot be shorter.",
+				`These fit: ${p.fits.join(', ')}.`
+			]
+		},
+		vpcAccess: {
+			title: 'Public and private subnets',
+			summary: 'Deduce what traffic gets through a VPC from its configuration.',
+			statement: (p) => [
+				'A VPC has a web subnet, with a web server, and a data subnet, with a database. It is configured like this:',
+				`The VPC ${p.config.igw ? 'has' : 'does not have'} an Internet Gateway.`,
+				`The web subnet ${p.config.webRouteToIgw ? 'has' : 'does not have'} a route to the Internet Gateway.`,
+				`The web subnet's ACL ${p.config.naclWebHttps ? 'allows' : 'blocks'} inbound HTTPS, and the web server's Security Group ${p.config.sgWebHttps ? 'allows' : 'blocks'} it.`,
+				`There is ${p.config.nat ? 'a' : 'no'} NAT Gateway in the web subnet, and the data subnet ${p.config.dataRouteToNat ? 'has' : 'does not have'} a route to the NAT Gateway.`
+			],
+			labels: {
+				webType: () => 'What kind of subnet is the web subnet?',
+				web: () => "Can an Internet user open the web server's page over HTTPS?",
+				data: () => 'Can the database go out to the Internet to download updates?'
+			},
+			option: (value) => ({ public: 'Public', private: 'Private', yes: 'Yes', no: 'No' })[value],
+			explain: (p) => {
+				const reasons: Record<string, string> = {
+					noIgw: 'the VPC has no Internet Gateway',
+					noRoute: 'the subnet lacks the route it needs',
+					nacl: "the subnet's ACL blocks it",
+					securityGroup: "the server's Security Group blocks it",
+					noNat: 'there is no NAT Gateway',
+					natNeedsPublic: 'the NAT Gateway is in a subnet with no way out to the Internet'
+				};
+				return [
+					`A subnet is public when it has a route to an Internet Gateway that exists. Here the web subnet is ${p.webPublic ? 'public' : 'private'}.`,
+					p.webBlocker === null
+						? 'HTTPS traffic gets past every step: Internet Gateway, route, subnet ACL and Security Group.'
+						: `HTTPS traffic does not reach the web server because ${reasons[p.webBlocker]}.`,
+					p.dataBlocker === null
+						? 'The database can go out: its subnet has a route to the NAT Gateway, which goes out through the Internet Gateway.'
+						: `The database cannot go out because ${reasons[p.dataBlocker]}.`
+				];
+			}
+		},
+		availability: {
+			title: 'Availability zones',
+			summary: 'Work out what happens to a service when a zone fails.',
+			statement: (p) => [
+				`A service has ${p.perZone[0]} ${p.perZone[0] === 1 ? 'instance' : 'instances'} in zone a, ${p.perZone[1]} in zone b and ${p.perZone[2]} in zone c. Each instance handles 200 requests per second.`,
+				`Zone ${p.failed} fails while ${p.load} requests per second are arriving. There is no auto scaling.`
+			],
+			labels: {
+				running: () => 'How many instances are left running?',
+				state: () => 'What state is the service left in?'
+			},
+			option: (value) =>
+				({
+					ok: 'It works normally',
+					overloaded: 'It works, but overloaded: it cannot handle the whole load',
+					down: 'Down: no instance is left'
+				})[value],
+			explain: (p) => [
+				`The instances in zone ${p.failed} are lost. ${p.running} ${p.running === 1 ? 'is' : 'are'} left running.`,
+				p.running === 0
+					? 'With no instance at all, the service goes down. They were all in the zone that failed: it was a single point of failure.'
+					: `Their capacity is ${p.running} × 200 = ${p.capacity} requests per second, ${p.capacity >= p.load ? `enough for the ${p.load} arriving` : `less than the ${p.load} arriving`}.`
 			]
 		}
 	}

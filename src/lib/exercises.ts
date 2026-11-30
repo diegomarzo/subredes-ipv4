@@ -3,13 +3,17 @@
  * calcula la solución con la misma lógica que usan las herramientas y devuelve solo datos:
  * los enunciados y las explicaciones se redactan en `i18n/tools/exercises.ts`.
  */
-import { formatIp, maskFromPrefix, parseIp, roleOf, subnetOf } from './ipv4';
+import { status as availabilityStatus } from './availability';
+import { evaluate as evaluateRules, type Rule } from './firewall';
+import { contains, formatIp, maskFromPrefix, parseIp, roleOf, subnetOf } from './ipv4';
 import { encode4b5b, mlt3Levels } from './lineCoding';
 import type { Random } from './random';
 import { lookup } from './routing';
 import { BROADCAST, forward, type CamTable } from './switchCam';
 import type { ToolId } from './tools';
+import { buildExchange } from './tcp';
 import { send } from './ttl';
+import { evaluateVpc, webIsPublic, type VpcConfig } from './vpc';
 
 export type ExerciseId =
 	| 'layers'
@@ -23,7 +27,16 @@ export type ExerciseId =
 	| 'dhcp'
 	| 'route'
 	| 'ttl'
-	| 'nat';
+	| 'nat'
+	| 'transport'
+	| 'handshake'
+	| 'socket'
+	| 'http'
+	| 'firewall'
+	| 'cloudModel'
+	| 'vpcCidr'
+	| 'vpcAccess'
+	| 'availability';
 
 export type FieldKind = 'ip' | 'number' | 'bits' | 'choice' | 'multi';
 
@@ -51,7 +64,7 @@ export interface Problem {
 
 export interface Exercise {
 	id: ExerciseId;
-	unit: 1 | 2 | 3;
+	unit: 1 | 2 | 3 | 4 | 5;
 	tool: ToolId;
 	generate(random: Random): Problem;
 }
@@ -480,6 +493,292 @@ export const exercises: Exercise[] = [
 				fields: [
 					{ id: 'source', kind: 'choice', label: 'source', answer: source, options },
 					{ id: 'destination', kind: 'choice', label: 'destination', answer: destination, options }
+				]
+			};
+		}
+	},
+	{
+		id: 'transport',
+		unit: 4,
+		tool: 'tcpUdp',
+		generate(random) {
+			const cases = random
+				.shuffle([
+					['web', 'tcp'],
+					['email', 'tcp'],
+					['download', 'tcp'],
+					['videoCall', 'udp'],
+					['game', 'udp'],
+					['voice', 'udp']
+				] as const)
+				.slice(0, 3);
+			return {
+				params: { cases: cases.map(([name]) => name) },
+				fields: cases.map(([name, answer]) => ({
+					id: name,
+					kind: 'choice' as const,
+					label: 'case',
+					labelArg: name,
+					answer,
+					options: ['tcp', 'udp']
+				}))
+			};
+		}
+	},
+	{
+		id: 'handshake',
+		unit: 4,
+		tool: 'tcp',
+		generate(random) {
+			const clientIsn = random.int(1, 90) * 100;
+			const serverIsn = random.int(1, 90) * 100 + 50;
+			const length = random.pick([10, 20, 50, 100, 200]);
+			const [, synAck, ack, , dataAck] = buildExchange(clientIsn, serverIsn, length);
+			return {
+				params: { clientIsn, serverIsn, length, firstData: clientIsn + 1 },
+				fields: [
+					{ id: 'flags', kind: 'choice', label: 'flags', answer: 'synAck', options: ['syn', 'synAck', 'ack', 'fin'] },
+					{ id: 'synAck', kind: 'number', label: 'synAck', answer: String(synAck.ack) },
+					{ id: 'ack', kind: 'number', label: 'ack', answer: String(ack.ack) },
+					{ id: 'dataAck', kind: 'number', label: 'dataAck', labelArg: length, answer: String(dataAck.ack) }
+				]
+			};
+		}
+	},
+	{
+		id: 'socket',
+		unit: 4,
+		tool: 'ports',
+		generate(random) {
+			const server = `203.0.113.${random.int(2, 250)}`;
+			const client = `198.51.100.${random.int(2, 250)}`;
+			const clientPort = random.int(49152, 65000);
+			const service = random.pick([
+				{ id: 'http', port: 80 },
+				{ id: 'https', port: 443 },
+				{ id: 'ssh', port: 22 }
+			]);
+			return {
+				params: { server, client, clientPort, servicePort: service.port },
+				fields: [
+					{ id: 'service', kind: 'choice', label: 'service', answer: service.id, options: ['http', 'https', 'ssh'] },
+					{ id: 'replyPort', kind: 'number', label: 'replyPort', answer: String(clientPort) },
+					{
+						id: 'replySource',
+						kind: 'choice',
+						label: 'replySource',
+						answer: `${server}:${service.port}`,
+						options: random.shuffle([
+							`${server}:${service.port}`,
+							`${client}:${clientPort}`,
+							`${server}:${clientPort}`,
+							`${client}:${service.port}`
+						])
+					}
+				]
+			};
+		}
+	},
+	{
+		id: 'http',
+		unit: 4,
+		tool: 'http',
+		generate(random) {
+			const codes = ['200', '201', '204', '301', '400', '401', '403', '404', '405', '500', '503'];
+			const code = random.pick(codes);
+			const method = random.pick(['GET', 'POST', 'PUT', 'DELETE', 'HEAD', 'OPTIONS']);
+			const others = random.shuffle(codes.filter((item) => item !== code)).slice(0, 4);
+			return {
+				params: { code, method },
+				fields: [
+					{
+						id: 'status',
+						kind: 'choice',
+						label: 'status',
+						labelArg: code,
+						answer: code,
+						options: [...others, code].sort()
+					},
+					{
+						id: 'method',
+						kind: 'choice',
+						label: 'method',
+						labelArg: method,
+						answer: method,
+						options: ['GET', 'POST', 'PUT', 'DELETE', 'HEAD', 'OPTIONS']
+					}
+				]
+			};
+		}
+	},
+	{
+		id: 'firewall',
+		unit: 4,
+		tool: 'firewall',
+		generate(random) {
+			const lan = `192.168.${random.int(1, 200)}`;
+			const banned = `203.0.113.${random.int(2, 250)}`;
+			const outsider = `198.51.100.${random.int(2, 250)}`;
+			const rules: Rule[] = random.shuffle([
+				{ action: 'deny', source: `${banned}/32`, protocol: 'any', port: null },
+				{ action: 'permit', source: '0.0.0.0/0', protocol: 'tcp', port: 443 },
+				{ action: 'permit', source: `${lan}.0/24`, protocol: 'tcp', port: 22 }
+			]);
+			const packet = random.pick([
+				{ source: outsider, protocol: 'tcp' as const, port: 443 },
+				{ source: outsider, protocol: 'tcp' as const, port: 22 },
+				{ source: `${lan}.${random.int(2, 250)}`, protocol: 'tcp' as const, port: 22 },
+				{ source: banned, protocol: 'tcp' as const, port: 443 },
+				{ source: outsider, protocol: 'udp' as const, port: 53 },
+				{ source: `${lan}.${random.int(2, 250)}`, protocol: 'tcp' as const, port: 80 }
+			]);
+			const verdict = evaluateRules(rules, packet);
+			return {
+				params: { rules, packet, decidedBy: verdict.decidedBy, allowed: verdict.allowed },
+				fields: [
+					{
+						id: 'result',
+						kind: 'choice',
+						label: 'result',
+						answer: verdict.allowed ? 'permit' : 'deny',
+						options: ['permit', 'deny']
+					},
+					{
+						id: 'rule',
+						kind: 'choice',
+						label: 'rule',
+						answer: verdict.decidedBy === null ? 'default' : String(verdict.decidedBy + 1),
+						options: ['1', '2', '3', 'default']
+					}
+				]
+			};
+		}
+	},
+	{
+		id: 'cloudModel',
+		unit: 5,
+		tool: 'cloudModels',
+		generate(random) {
+			const cases = random
+				.shuffle([
+					['ec2', 'iaas'],
+					['vpc', 'iaas'],
+					['servers', 'iaas'],
+					['beanstalk', 'paas'],
+					['rds', 'paas'],
+					['deploy', 'paas'],
+					['gmail', 'saas'],
+					['zoom', 'saas'],
+					['useApp', 'saas']
+				] as const)
+				.slice(0, 3);
+			return {
+				params: { cases: cases.map(([name]) => name) },
+				fields: cases.map(([name, answer]) => ({
+					id: name,
+					kind: 'choice' as const,
+					label: 'case',
+					labelArg: name,
+					answer,
+					options: ['iaas', 'paas', 'saas']
+				}))
+			};
+		}
+	},
+	{
+		id: 'vpcCidr',
+		unit: 5,
+		tool: 'vpc',
+		generate(random) {
+			const second = random.int(0, 200);
+			const prefix = random.pick([16, 20]);
+			const third = prefix === 20 ? random.pick([0, 16, 32, 64]) : 0;
+			const block = subnetOf(ip(`10.${second}.${third}.0`), prefix);
+			const lastThird = third + (prefix === 20 ? 15 : 255);
+			const candidates = random.shuffle([
+				`10.${second}.${random.int(third, lastThird)}.0/24`,
+				`10.${second}.${random.int(third, lastThird)}.${random.pick([0, 64, 128])}/26`,
+				`10.${second + 1}.${random.int(0, 255)}.0/24`,
+				`192.168.${random.int(0, 255)}.0/24`,
+				`10.${second}.0.0/${prefix - 4}`
+			]);
+			const fits = candidates.filter((candidate) => {
+				const [address, bits] = candidate.split('/');
+				const subnet = subnetOf(ip(address), Number(bits));
+				return Number(bits) >= prefix && contains(block, subnet.network) && contains(block, subnet.broadcast);
+			});
+			return {
+				params: { vpc: `${formatIp(block.network)}/${prefix}`, prefix, hostBits: 32 - prefix, size: block.size, fits },
+				fields: [
+					{ id: 'size', kind: 'number', label: 'size', answer: String(block.size) },
+					{ id: 'fits', kind: 'multi', label: 'fits', answer: fits, options: candidates }
+				]
+			};
+		}
+	},
+	{
+		id: 'vpcAccess',
+		unit: 5,
+		tool: 'vpc',
+		generate(random) {
+			const config: VpcConfig = {
+				igw: random.chance(0.8),
+				webRouteToIgw: random.chance(0.75),
+				nat: random.chance(0.6),
+				dataRouteToNat: random.chance(0.7),
+				dataRouteToIgw: false,
+				naclWebHttps: random.chance(0.85),
+				sgWebHttps: random.chance(0.8),
+				sgDataFromWeb: true
+			};
+			const checks = evaluateVpc(config);
+			const blockerOf = (id: string) => checks.find((check) => check.id === id)!.blocker;
+			const yesNo = (blocker: string | null) => (blocker === null ? 'yes' : 'no');
+			return {
+				params: {
+					config,
+					webPublic: webIsPublic(config),
+					webBlocker: blockerOf('internetToWeb'),
+					dataBlocker: blockerOf('dataToInternet')
+				},
+				fields: [
+					{
+						id: 'webType',
+						kind: 'choice',
+						label: 'webType',
+						answer: webIsPublic(config) ? 'public' : 'private',
+						options: ['public', 'private']
+					},
+					{ id: 'web', kind: 'choice', label: 'web', answer: yesNo(blockerOf('internetToWeb')), options: ['yes', 'no'] },
+					{ id: 'data', kind: 'choice', label: 'data', answer: yesNo(blockerOf('dataToInternet')), options: ['yes', 'no'] }
+				]
+			};
+		}
+	},
+	{
+		id: 'availability',
+		unit: 5,
+		tool: 'availability',
+		generate(random) {
+			let perZone: number[];
+			do {
+				perZone = [random.int(0, 3), random.int(0, 3), random.int(0, 3)];
+			} while (perZone.reduce((sum, count) => sum + count, 0) < 2);
+			const failed = random.int(0, 2);
+			const load = random.int(1, 6) * 100;
+			const healthy = [0, 1, 2].map((zone) => zone !== failed);
+			const result = availabilityStatus(perZone, healthy, load);
+			return {
+				params: { perZone, failed: 'abc'[failed], load, running: result.running, capacity: result.capacity, state: result.state },
+				fields: [
+					{ id: 'running', kind: 'number', label: 'running', answer: String(result.running) },
+					{
+						id: 'state',
+						kind: 'choice',
+						label: 'state',
+						answer: result.state,
+						options: ['ok', 'overloaded', 'down']
+					}
 				]
 			};
 		}

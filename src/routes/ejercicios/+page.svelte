@@ -108,7 +108,7 @@
 <p class="intro">{t.ui.intro}</p>
 
 <nav class="tipos" aria-label={t.ui.choose}>
-	{#each [1, 2, 3] as unit (unit)}
+	{#each [1, 2, 3, 4, 5] as unit (unit)}
 		<div class="unidad u{unit}">
 			<h2>{i18n.t.units.label(unit)}</h2>
 			<div class="botones">
@@ -148,6 +148,31 @@
 									{#if route.prefix === 0}<span class="nota-tabla">{t.ui.routeTable.default}</span>{/if}
 								</td>
 								<td class="mono">{route.out}</td>
+							</tr>
+						{/each}
+					</tbody>
+				</table>
+			</div>
+		{:else if id === 'firewall'}
+			<div class="desplazable">
+				<table class="tabla-datos apoyo">
+					<thead>
+						<tr>
+							<th>{t.ui.ruleTable.number}</th>
+							<th>{t.ui.ruleTable.action}</th>
+							<th>{t.ui.ruleTable.source}</th>
+							<th>{t.ui.ruleTable.protocol}</th>
+							<th>{t.ui.ruleTable.port}</th>
+						</tr>
+					</thead>
+					<tbody>
+						{#each problem.params.rules as rule, i (i)}
+							<tr>
+								<td class="mono">{i + 1}</td>
+								<td>{rule.action === 'permit' ? t.ui.ruleTable.permit : t.ui.ruleTable.deny}</td>
+								<td class="mono">{rule.source === '0.0.0.0/0' ? t.ui.ruleTable.any : rule.source}</td>
+								<td>{rule.protocol === 'any' ? t.ui.ruleTable.any : rule.protocol.toUpperCase()}</td>
+								<td class="mono">{rule.port ?? t.ui.ruleTable.any}</td>
 							</tr>
 						{/each}
 					</tbody>
@@ -315,6 +340,14 @@
 
 	.u3 {
 		--color: var(--host);
+	}
+
+	.u4 {
+		--color: var(--broadcast);
+	}
+
+	.u5 {
+		--color: var(--nube);
 	}
 
 	.tipos .unidad {

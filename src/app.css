@@ -21,6 +21,9 @@
 	--broadcast-tinte: #efe1d6;
 	--error: #b3261e;
 	/* Explicaciones sencillas (ELI10): amarillo de nota adhesiva. */
+	/* Unidad 5 (nube): fuera de los cuatro pares del cable. */
+	--nube: #6b3fa0;
+	--nube-tinte: #ece4f7;
 	--nota: #fff3bf;
 	--nota-borde: #d9a400;
 

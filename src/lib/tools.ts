@@ -12,12 +12,22 @@ export type ToolId =
 	| 'dhcp'
 	| 'routing'
 	| 'ttl'
-	| 'nat';
+	| 'nat'
+	| 'tcp'
+	| 'tcpUdp'
+	| 'ports'
+	| 'http'
+	| 'dns'
+	| 'firewall'
+	| 'cloudModels'
+	| 'vpc'
+	| 'availability';
 
 /** Dónde se explica en clase: unidad, parte de la presentación y diapositivas. */
 export interface Source {
-	unit: 1 | 2 | 3;
-	part: 1 | 2;
+	unit: 1 | 2 | 3 | 4 | 5;
+	/** Las unidades con una sola presentación no tienen parte. */
+	part?: 1 | 2;
 	slides: string;
 }
 
@@ -32,7 +42,16 @@ export interface Tool {
 		| '/dhcp'
 		| '/tabla-de-rutas'
 		| '/ttl-ping-traceroute'
-		| '/nat';
+		| '/nat'
+		| '/tcp'
+		| '/tcp-o-udp'
+		| '/puertos'
+		| '/http'
+		| '/dns'
+		| '/firewall'
+		| '/modelos-nube'
+		| '/vpc'
+		| '/alta-disponibilidad';
 	/** La primera fuente decide en qué unidad aparece en la portada. */
 	sources: [Source, ...Source[]];
 }
@@ -57,7 +76,16 @@ export const tools: Tool[] = [
 	{ id: 'dhcp', path: '/dhcp', sources: [{ unit: 3, part: 1, slides: '11' }] },
 	{ id: 'routing', path: '/tabla-de-rutas', sources: [{ unit: 3, part: 2, slides: '7-9' }] },
 	{ id: 'ttl', path: '/ttl-ping-traceroute', sources: [{ unit: 3, part: 2, slides: '9-12' }] },
-	{ id: 'nat', path: '/nat', sources: [{ unit: 3, part: 2, slides: '11' }] }
+	{ id: 'nat', path: '/nat', sources: [{ unit: 3, part: 2, slides: '11' }] },
+	{ id: 'tcp', path: '/tcp', sources: [{ unit: 4, part: 1, slides: '7-11' }] },
+	{ id: 'tcpUdp', path: '/tcp-o-udp', sources: [{ unit: 4, part: 1, slides: '9-13' }] },
+	{ id: 'ports', path: '/puertos', sources: [{ unit: 4, part: 1, slides: '16' }] },
+	{ id: 'http', path: '/http', sources: [{ unit: 4, part: 2, slides: '6-11' }] },
+	{ id: 'dns', path: '/dns', sources: [{ unit: 4, part: 2, slides: '12' }] },
+	{ id: 'firewall', path: '/firewall', sources: [{ unit: 4, part: 2, slides: '14-16' }] },
+	{ id: 'cloudModels', path: '/modelos-nube', sources: [{ unit: 5, slides: '5-8' }] },
+	{ id: 'vpc', path: '/vpc', sources: [{ unit: 5, slides: '9-12' }, { unit: 5, slides: '14' }] },
+	{ id: 'availability', path: '/alta-disponibilidad', sources: [{ unit: 5, slides: '13' }] }
 ];
 
 export function toolById(id: ToolId): Tool {
