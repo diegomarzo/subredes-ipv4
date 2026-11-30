@@ -1,6 +1,8 @@
 <script lang="ts">
 	import { resolve } from '$app/paths';
+	import { exercises } from '$lib/exercises';
 	import { i18n } from '$lib/i18n/index.svelte';
+	import { messages } from '$lib/i18n/tools/exercises';
 	import { tools } from '$lib/tools';
 </script>
 
@@ -10,6 +12,12 @@
 
 <h1>{i18n.t.home.heading}</h1>
 <p class="intro">{i18n.t.home.intro}</p>
+
+<a class="ejercicios" href={resolve('/ejercicios')}>
+	<h2>{messages[i18n.locale].ui.homeHeading}</h2>
+	<p>{messages[i18n.locale].ui.homeText(exercises.length)}</p>
+	<span>{messages[i18n.locale].ui.homeLink}</span>
+</a>
 
 {#each [1, 2, 3] as unit (unit)}
 	<section class="unidad u{unit}">
@@ -46,6 +54,28 @@
 		margin-top: 1rem;
 		color: var(--tinta-suave);
 		font-size: 1.125rem;
+	}
+
+	.ejercicios {
+		display: block;
+		max-width: 44rem;
+		margin-top: 1.75rem;
+		padding: 1.1rem 1.35rem 1.2rem;
+		border-radius: var(--radio);
+		background: var(--tinta);
+		color: #fff;
+		text-decoration: none;
+	}
+
+	.ejercicios p {
+		margin: 0.3rem 0 0.6rem;
+		color: #d5dbe6;
+	}
+
+	.ejercicios span {
+		font-weight: 650;
+		text-decoration: underline;
+		text-underline-offset: 4px;
 	}
 
 	.unidad {

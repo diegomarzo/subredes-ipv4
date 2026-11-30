@@ -5,7 +5,8 @@ cambiando valores y observando el resultado. Todo está disponible en español y
 
 **Pruébalo:** https://subredes-ipv4.pages.dev
 
-> **English summary.** Nine interactive visual tools for units 1 to 3 of a Computer Networks course:
+> **English summary.** Nine interactive visual tools and twelve types of self-marking exercises for
+> units 1 to 3 of a Computer Networks course:
 > encapsulation, line coding, switch and CAM table, journey of a packet, IPv4 subnets, DHCP, routing
 > table, TTL/ping/traceroute and NAT. The interface is available in Spanish and English, and every
 > concept has an "explain it like I'm 10" note. Jump to [Development](#desarrollo) for setup.
@@ -55,6 +56,29 @@ Todas comparten lo mismo:
   y qué mensaje ICMP vuelve; el modo traceroute lanza las sondas una a una.
 - **NAT.** Tres equipos de casa salen a Internet por una única dirección pública; se ve cómo el
   router cambia las direcciones y rellena su tabla de traducción.
+
+## Ejercicios
+
+En `/ejercicios` hay doce tipos de ejercicio con corrección automática, repartidos por unidad:
+
+| Unidad | Ejercicios |
+| --- | --- |
+| 1 | Capas y encapsulación |
+| 2 | Señal MLT-3, 4B/5B con inicio de trama, Qué hace el switch, Direcciones de una trama |
+| 3 | Datos de una red, Dividir en subredes, ¿Entrega directa o puerta de enlace?, Mensajes de DHCP, Elegir la ruta, TTL y mensajes ICMP, Direcciones con NAT |
+
+- **Números distintos cada vez.** Cada ejercicio se genera al azar y su solución se calcula con la
+  misma lógica que usan las herramientas.
+- **Corrección campo a campo.** Al comprobar se marca cada respuesta, se muestra la correcta y se
+  explica la resolución paso a paso.
+- **Enlace a la herramienta.** En los que es posible, un enlace abre ese mismo caso en su
+  herramienta.
+- **Ejercicios compartibles.** La dirección incluye el tipo y el número de ejercicio
+  (`/ejercicios?tipo=split&semilla=1234`), así que toda la clase puede hacer exactamente el mismo.
+- **Puntuación.** Se cuentan los aciertos al primer intento de cada tipo. Se guardan solo en el
+  navegador del alumno.
+
+Los generadores están en `src/lib/exercises.ts` y sus textos, en `src/lib/i18n/tools/exercises.ts`.
 
 ## Subredes IPv4
 

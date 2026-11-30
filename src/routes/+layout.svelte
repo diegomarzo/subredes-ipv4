@@ -3,6 +3,7 @@
 	import { onMount } from 'svelte';
 	import { resolve } from '$app/paths';
 	import { i18n, type Locale } from '$lib/i18n/index.svelte';
+	import { messages } from '$lib/i18n/tools/exercises';
 
 	let { children } = $props();
 
@@ -19,7 +20,10 @@
 		<span class="pares" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
 		{i18n.t.site.name}
 	</a>
-	<span class="lema">{i18n.t.site.tagline}</span>
+	<nav class="secciones">
+		<a href={resolve('/')}>{messages[i18n.locale].ui.nav.tools}</a>
+		<a href={resolve('/ejercicios')}>{messages[i18n.locale].ui.nav.exercises}</a>
+	</nav>
 	<div class="idiomas" role="group" aria-label={i18n.t.site.language}>
 		{#each languages as language (language.id)}
 			<button
@@ -79,9 +83,19 @@
 		background: var(--broadcast);
 	}
 
-	.lema {
-		color: var(--tinta-suave);
-		font-size: 0.9rem;
+	header {
+		flex-wrap: wrap;
+	}
+
+	.secciones {
+		display: flex;
+		gap: 1.1rem;
+	}
+
+	.secciones a {
+		color: var(--tinta);
+		font-size: 0.95rem;
+		text-underline-offset: 4px;
 	}
 
 	.idiomas {
@@ -108,12 +122,6 @@
 
 	.idiomas button:focus-visible {
 		outline-offset: -3px;
-	}
-
-	@media (max-width: 30rem) {
-		.lema {
-			display: none;
-		}
 	}
 
 	main {

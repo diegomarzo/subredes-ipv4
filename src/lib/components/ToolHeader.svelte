@@ -1,6 +1,8 @@
 <script lang="ts">
 	import { resolve } from '$app/paths';
 	import { eli10 } from '$lib/eli10.svelte';
+	import { exercises } from '$lib/exercises';
+	import { messages } from '$lib/i18n/tools/exercises';
 	import { i18n } from '$lib/i18n/index.svelte';
 	import { toolById, type ToolId } from '$lib/tools';
 
@@ -13,6 +15,7 @@
 	const text = $derived(i18n.t.tools[id]);
 	const units = $derived(i18n.t.units);
 	const unit = $derived(tool.sources[0].unit);
+	const practice = $derived(exercises.find((exercise) => exercise.tool === id));
 </script>
 
 <svelte:head>
@@ -44,6 +47,11 @@
 		{i > 0 ? '; ' : ''}{units.source(source.unit, source.part, source.slides)}
 	{/each}.
 </p>
+{#if practice}
+	<p class="practicar">
+		<a href={`${resolve('/ejercicios')}?tipo=${practice.id}`}>{messages[i18n.locale].ui.practise}</a>
+	</p>
+{/if}
 
 <style>
 	.migas {
@@ -106,6 +114,12 @@
 		max-width: 70ch;
 		margin-top: 0.5rem;
 		font-size: 1.05rem;
+	}
+
+	.practicar {
+		margin-top: 0.35rem;
+		font-size: 0.95rem;
+		font-weight: 600;
 	}
 
 	.fuentes {
